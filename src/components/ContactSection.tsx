@@ -1,350 +1,204 @@
-import React, { useState, useEffect } from 'react';
-import { 
-  Send, 
-  MessageSquare, 
-  Mail, 
-  MapPin, 
-  Phone, 
-  CheckCircle, 
-  Sparkles, 
-  ShieldCheck 
-} from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from './Icons';
+import React, { useState, useEffect, FormEvent } from 'react';
 import { siteConfig, getWhatsAppUrl } from '../config/siteConfig';
 import { SiteSettingsService } from '../services/siteSettingsService';
+import { PricingService } from '../services/pricingService';
+import { PricingTier } from '../data/pricing';
 import { useLanguage } from '../context/LanguageContext';
 
 export const ContactSection: React.FC = () => {
-  const { t, lang } = useLanguage();
+  const { lang } = useLanguage();
   const [siteSettings, setSiteSettings] = useState(SiteSettingsService.getSettings());
+  const [tiers, setTiers] = useState<PricingTier[]>(PricingService.getPricingTiers());
 
   useEffect(() => {
-    const handleUpdate = () => {
-      setSiteSettings(SiteSettingsService.getSettings());
+    const handleSettings = () => setSiteSettings(SiteSettingsService.getSettings());
+    const handlePricing = () => setTiers(PricingService.getPricingTiers());
+    window.addEventListener('site_settings_updated', handleSettings);
+    window.addEventListener('pricing_updated', handlePricing);
+    return () => {
+      window.removeEventListener('site_settings_updated', handleSettings);
+      window.removeEventListener('pricing_updated', handlePricing);
     };
-    window.addEventListener('site_settings_updated', handleUpdate);
-    return () => window.removeEventListener('site_settings_updated', handleUpdate);
   }, []);
 
-  const [formData, setFormData] = useState({
-    name: '',
-    businessName: '',
-    businessType: 'Restaurant',
-    whatsapp: '',
-    email: '',
-    requirements: '',
-  });
+  const [name, setName] = useState('');
+  const [businessName, setBusinessName] = useState('');
+  const [selectedPlan, setSelectedPlan] = useState('Business Plan (All Features) (₹14,999)');
+  const [requirements, setRequirements] = useState('');
+  const [status, setStatus] = useState('');
 
-  const [submitted, setSubmitted] = useState(false);
-  const [error, setError] = useState('');
+  useEffect(() => {
+    if (tiers.length > 0) {
+      const popular = tiers.find((t) => t.popular) || tiers[0];
+      setSelectedPlan(`${popular.name} (${popular.price})`);
+    }
+  }, [tiers]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.whatsapp.trim()) {
-      setError(lang === 'ta' ? 'தயவுசெய்து உங்கள் பெயர் மற்றும் வாட்ஸ்அப் எண்ணை உள்ளிடவும்.' : 'Please provide your name and WhatsApp contact number.');
+    if (!name.trim()) {
+      setStatus(lang === 'ta' ? 'தயவுசெய்து உங்கள் பெயரை உள்ளிடவும்.' : 'Please enter your name to open WhatsApp.');
       return;
     }
-    setError('');
-    setSubmitted(true);
+
+    const message = [
+      `Hello ${siteSettings.brand.developer || 'Viswaas'},`,
+      '',
+      '*Website Quotation Request*',
+      `• Name: ${name.trim()}`,
+      `• Business: ${businessName.trim() || 'Local Business'}`,
+      `• Interested Plan: ${selectedPlan}`,
+      `• Requirements: ${requirements.trim() || 'Mobile-first website with WhatsApp integration'}`,
+      '',
+      'Please share the quotation and timeline.'
+    ].join('\n');
+
+    const url = getWhatsAppUrl(message);
+    window.open(url, '_blank', 'noopener,noreferrer');
+
+    setStatus(
+      lang === 'ta'
+        ? 'WhatsApp திறக்கப்பட்டது! உங்கள் Quotation செய்தி அனுப்பத் தயாராக உள்ளது.'
+        : 'Opening WhatsApp with your pre-filled quotation request!'
+    );
   };
 
-  const getDirectMessage = () => {
-    return `Hello Viswaas,\n\nI want to discuss a website for my business:\n- Name: ${formData.name || 'Interested Business'}\n- Business: ${formData.businessName || 'Local Business'}\n- Type: ${formData.businessType}\n- WhatsApp: ${formData.whatsapp}\n- Email: ${formData.email || 'N/A'}\n- Requirements: ${formData.requirements || 'Standard setup'}`;
-  };
-
-  const handleWhatsAppClick = () => {
-    const url = getWhatsAppUrl(getDirectMessage());
-    window.open(url, '_blank');
-  };
+  const phoneDisplay = siteSettings.contact.phoneDisplay || siteConfig.contact.phoneDisplay;
+  const emailDisplay = siteSettings.contact.email || siteConfig.contact.email;
 
   return (
-    <section id="contact" className="py-16 sm:py-24 bg-slate-50/70 dark:bg-slate-900/40 border-t border-slate-200/80 dark:border-slate-800/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-          {/* Left Column: Context & Contact Cards */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="space-y-3">
-              <span className="text-xs uppercase font-bold tracking-widest text-sky-600 dark:text-sky-400 bg-sky-500/10 px-3 py-1 rounded-full border border-sky-500/20">
-                {t.contact.badge}
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-                {t.contact.title}
-              </h2>
-              <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
-                {t.contact.subtitle}
-              </p>
-            </div>
+    <section id="contact" aria-labelledby="contact-title">
+      <div className="contact__sheet m-band-2" aria-hidden="true" />
+      <div className="contact__inner l-wrap">
+        <div className="contact__info">
+          <h2 className="m-text-3" id="contact-title">
+            {lang === 'ta' ? 'உடனடி Quotation பெறுங்கள்.' : 'Get your quotation directly on WhatsApp.'}
+          </h2>
+          <p className="m-text-4">
+            {lang === 'ta'
+              ? 'பக்கத்தில் உள்ள படிவத்தை நிரப்பினால் போதும் — உங்கள் விவரங்களுடன் நேரடியாக எங்கள் WhatsApp-க்கு செய்தி செல்லும்.'
+              : 'Fill out the quick form and it writes directly to our WhatsApp — we reply in minutes with exact timeline and pricing.'}
+          </p>
 
-            {/* Direct Contact Cards */}
-            <div className="space-y-3 pt-2">
+          <figure className="contact__photo">
+            <img
+              src="https://images.unsplash.com/photo-1552664730-d307ca884978?auto=format&fit=crop&w=900&q=70"
+              width="1600"
+              height="1067"
+              alt="Web design consultation and business planning"
+              loading="lazy"
+              decoding="async"
+            />
+          </figure>
+
+          <ul className="contact__ways">
+            <li>
+              <p className="m-text-6">WhatsApp</p>
               <a
-                href={getWhatsAppUrl("Hi Viswaas, I'd like to consult with you about building a website for my business.")}
+                className="m-link m-text-5"
+                href={getWhatsAppUrl('Hi Viswaas, I would like a website quotation.')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-sm flex items-center justify-between hover:border-emerald-500/50 hover:shadow-md transition group"
               >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                    <MessageSquare className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">
-                      {t.contact.fastestResponse}
-                    </span>
-                    <strong className="text-sm text-slate-900 dark:text-white font-semibold">
-                      {t.contact.chatDirect}
-                    </strong>
-                  </div>
-                </div>
-                <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 group-hover:translate-x-1 transition-transform">
-                  {t.contact.openChat}
-                </span>
+                {phoneDisplay}
               </a>
-
-              <a
-                href={`mailto:${siteSettings.contact.email || siteConfig.contact.email}`}
-                className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-sm flex items-center justify-between hover:border-sky-500/50 hover:shadow-md transition group"
-              >
-                <div className="flex items-center gap-3.5">
-                  <div className="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
-                    <Mail className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">
-                      {t.contact.emailInquiries}
-                    </span>
-                    <strong className="text-sm text-slate-900 dark:text-white font-semibold">
-                      {siteSettings.contact.email || siteConfig.contact.email}
-                    </strong>
-                  </div>
-                </div>
-                <span className="text-xs font-semibold text-sky-600 dark:text-sky-400 group-hover:translate-x-1 transition-transform">
-                  {t.contact.sendEmail}
-                </span>
+            </li>
+            <li>
+              <p className="m-text-6">Email</p>
+              <a className="m-link m-text-5 break-all" href={`mailto:${emailDisplay}`}>
+                {emailDisplay}
               </a>
-
-              <div className="p-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700/80 shadow-sm flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5 text-sky-500" />
-                </div>
-                <div>
-                  <span className="text-xs text-slate-500 dark:text-slate-400 block font-medium">
-                    {t.contact.baseLocation}
-                  </span>
-                  <span className="text-sm font-semibold text-slate-900 dark:text-white">
-                    {siteSettings.contact.location || t.contact.locationVal}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Social links row */}
-            <div className="pt-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-400 block mb-2">
-                {t.contact.devProfiles}
-              </span>
-              <div className="flex flex-wrap items-center gap-3">
-                {siteSettings.contact.githubUrl && (
-                  <a
-                    href={siteSettings.contact.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:white hover:bg-slate-50 dark:hover:bg-slate-700 transition"
-                  >
-                    <GithubIcon className="w-4 h-4" />
-                    <span>GitHub</span>
-                  </a>
-                )}
-                {siteSettings.contact.linkedinUrl && (
-                  <a
-                    href={siteSettings.contact.linkedinUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:white hover:bg-slate-50 dark:hover:bg-slate-700 transition"
-                  >
-                    <LinkedinIcon className="w-4 h-4 text-blue-500" />
-                    <span>LinkedIn</span>
-                  </a>
-                )}
-                {siteSettings.contact.instagramUrl && (
-                  <a
-                    href={siteSettings.contact.instagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-medium text-pink-600 dark:text-pink-400 hover:bg-slate-50 dark:hover:bg-slate-700 transition"
-                  >
-                    <span>Instagram</span>
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
-
-          {/* Right Column: Lead Form */}
-          <div className="lg:col-span-7">
-            <div className="rounded-3xl bg-white dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 p-6 sm:p-8 lg:p-10 shadow-lg">
-              {submitted ? (
-                <div className="py-8 text-center space-y-4 animate-fadeIn">
-                  <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 mx-auto flex items-center justify-center">
-                    <CheckCircle className="w-10 h-10" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-slate-900 dark:text-white">
-                    {t.contact.successTitle} {formData.name}!
-                  </h3>
-                  <p className="text-slate-600 dark:text-slate-300 text-sm max-w-md mx-auto">
-                    {t.contact.successDesc}
-                  </p>
-                  <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-                    <button
-                      onClick={handleWhatsAppClick}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold shadow-md shadow-emerald-600/20 transition cursor-pointer text-sm"
-                    >
-                      <MessageSquare className="w-4 h-4" />
-                      {t.contact.whatsappBtn}
-                    </button>
-                    <button
-                      onClick={() => setSubmitted(false)}
-                      className="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-100 dark:hover:bg-slate-700 transition text-sm"
-                    >
-                      {t.contact.submitAnother}
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5">
-                  <div className="flex items-center gap-2 pb-2 border-b border-slate-100 dark:border-slate-700/60">
-                    <Sparkles className="w-4 h-4 text-sky-500" />
-                    <h3 className="font-bold text-slate-900 dark:text-white text-base">
-                      {t.contact.formTitle}
-                    </h3>
-                  </div>
-
-                  {error && (
-                    <div className="p-3 text-xs rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-900">
-                      {error}
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                        {t.contact.nameLabel}
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        placeholder={lang === 'ta' ? "உதாரணம்: ரமேஷ் குமார்" : "e.g. Ramesh Kumar"}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-                      />
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                        {t.contact.businessNameLabel}
-                      </label>
-                      <input
-                        type="text"
-                        value={formData.businessName}
-                        onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
-                        placeholder={lang === 'ta' ? "உதாரணம்: அன்னபூர்ணா கஃபே" : "e.g. Annapoorna Cafe"}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                        {t.contact.businessTypeLabel}
-                      </label>
-                      <select
-                        value={formData.businessType}
-                        onChange={(e) => setFormData({ ...formData, businessType: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-                      >
-                        <option value="Restaurant">{lang === 'ta' ? "உணவகம் (Restaurant)" : "Restaurant"}</option>
-                        <option value="Cafe">{lang === 'ta' ? "கஃபே (Cafe / Coffee)" : "Cafe / Coffee Shop"}</option>
-                        <option value="Bakery">{lang === 'ta' ? "பேக்கரி (Bakery)" : "Bakery / Patisserie"}</option>
-                        <option value="Retail Shop">{lang === 'ta' ? "சில்லறை கடை (Retail Store)" : "Retail Store / Supermarket"}</option>
-                        <option value="Salon">{lang === 'ta' ? "சலூன் & ஸ்பா (Salon / Spa)" : "Salon & Beauty Spa"}</option>
-                        <option value="Gym">{lang === 'ta' ? "ஜிம் (Gym & Fitness)" : "Gym & Fitness Centre"}</option>
-                        <option value="Tuition Centre">{lang === 'ta' ? "டியூஷன் மையம் (Tuition / Academy)" : "Tuition Centre / Academy"}</option>
-                        <option value="Clinic">{lang === 'ta' ? "மருத்துவமனை / கிளினிக் (Clinic)" : "Clinic / Healthcare"}</option>
-                        <option value="Other Local Business">{lang === 'ta' ? "பிற வணிகங்கள் (Other Business)" : "Other Local Business"}</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                        {t.contact.phoneLabel}
-                      </label>
-                      <input
-                        type="tel"
-                        required
-                        value={formData.whatsapp}
-                        onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
-                        placeholder="+91 98765 43210"
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                      {t.contact.emailLabel}
-                    </label>
-                    <input
-                      type="email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="owner@yourbusiness.com"
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
-                      {t.contact.reqLabel}
-                    </label>
-                    <textarea
-                      rows={4}
-                      value={formData.requirements}
-                      onChange={(e) => setFormData({ ...formData, requirements: e.target.value })}
-                      placeholder={lang === 'ta' ? "உதாரணம்: எனக்கு மெனு கார்டு மற்றும் வாட்ஸ்அப் ஆர்டர் வசதியுடன் கூடிய 5 பக்க இணையதளம் தேவை..." : "e.g. We want a 5-page website with a digital food menu, WhatsApp takeaway ordering, and our Google Maps location..."}
-                      className="w-full px-4 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
-                    />
-                  </div>
-
-                  <div className="pt-2 flex flex-col sm:flex-row items-center gap-3">
-                    <button
-                      type="submit"
-                      className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold shadow-md shadow-sky-600/25 transition cursor-pointer text-sm"
-                    >
-                      <Send className="w-4 h-4" />
-                      <span>{t.contact.sendBtn}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleWhatsAppClick}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold transition cursor-pointer text-sm"
-                    >
-                      <MessageSquare className="w-4 h-4" />
-                      <span>{t.contact.whatsappBtn}</span>
-                    </button>
-                  </div>
-
-                  <div className="pt-2 flex items-center justify-center gap-2 text-[11px] text-slate-400 dark:text-slate-500">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-                    <span>{t.contact.privacyNote}</span>
-                  </div>
-                </form>
-              )}
-            </div>
-          </div>
+            </li>
+            <li>
+              <p className="m-text-6">Location</p>
+              <span className="m-text-5">{siteSettings.contact.location || siteConfig.contact.location}</span>
+            </li>
+          </ul>
         </div>
+
+        <form className="contact__form" id="contact-form" onSubmit={handleSubmit} noValidate>
+          <h3 className="m-text-5">
+            {lang === 'ta' ? 'நேரடி WhatsApp Quotation' : 'Request Instant Quotation'}
+          </h3>
+
+          <div className="m-field">
+            <label className="m-field__label" htmlFor="quote-name">
+              {lang === 'ta' ? 'உங்கள் பெயர் *' : 'Your name *'}
+            </label>
+            <input
+              className="m-field__input"
+              id="quote-name"
+              type="text"
+              placeholder="e.g. Ramesh Kumar"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+            />
+          </div>
+
+          <div className="m-field">
+            <label className="m-field__label" htmlFor="quote-business">
+              {lang === 'ta' ? 'வணிகம் / கடை பெயர்' : 'Business / Brand name'}
+            </label>
+            <input
+              className="m-field__input"
+              id="quote-business"
+              type="text"
+              placeholder="e.g. Annapoorna Cafe"
+              value={businessName}
+              onChange={(e) => setBusinessName(e.target.value)}
+            />
+          </div>
+
+          <div className="m-field">
+            <label className="m-field__label" htmlFor="quote-plan">
+              {lang === 'ta' ? 'திட்டத்தைத் தேர்ந்தெடுக்கவும்' : 'Select Plan'}
+            </label>
+            <select
+              className="m-field__input"
+              id="quote-plan"
+              value={selectedPlan}
+              onChange={(e) => setSelectedPlan(e.target.value)}
+            >
+              {tiers.map((tier) => (
+                <option key={tier.id} value={`${tier.name} (${tier.price})`}>
+                  {tier.name} — {tier.price}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="m-field">
+            <label className="m-field__label" htmlFor="quote-message">
+              {lang === 'ta' ? 'உங்கள் தேவைகள்' : 'What do you need?'}
+            </label>
+            <textarea
+              className="m-field__input"
+              id="quote-message"
+              rows={3}
+              placeholder="e.g. Digital menu, WhatsApp ordering, Google Maps..."
+              value={requirements}
+              onChange={(e) => setRequirements(e.target.value)}
+            />
+          </div>
+
+          <button className="m-btn w-full sm:w-auto" type="submit">
+            <span className="m-btn__label">
+              {lang === 'ta' ? 'WhatsApp-க்கு Quotation அனுப்பு' : 'Send Quotation to WhatsApp'}
+            </span>
+            <span className="m-btn__wave" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+          </button>
+
+          {status && (
+            <p className="text-sm font-medium text-[#1b1411] bg-[#33cc7a]/25 px-3.5 py-2 rounded-xl" role="status">
+              {status}
+            </p>
+          )}
+        </form>
       </div>
     </section>
   );

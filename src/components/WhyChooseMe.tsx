@@ -1,68 +1,130 @@
 import React from 'react';
-import { 
-  Smartphone, 
-  Zap, 
-  Palette, 
-  LayoutGrid, 
-  MessageSquare, 
-  Search, 
-  BadgePercent, 
-  Headphones
-} from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 
 export const WhyChooseMe: React.FC = () => {
-  const { t } = useLanguage();
+  const { lang } = useLanguage();
 
-  const styling = [
-    { icon: Smartphone, color: "text-sky-500", bg: "bg-sky-500/10 dark:bg-sky-500/15" },
-    { icon: Zap, color: "text-amber-500", bg: "bg-amber-500/10 dark:bg-amber-500/15" },
-    { icon: Palette, color: "text-purple-500", bg: "bg-purple-500/10 dark:bg-purple-500/15" },
-    { icon: MessageSquare, color: "text-emerald-500", bg: "bg-emerald-500/10 dark:bg-emerald-500/15" },
-    { icon: Search, color: "text-blue-500", bg: "bg-blue-500/10 dark:bg-blue-500/15" },
-    { icon: BadgePercent, color: "text-rose-500", bg: "bg-rose-500/10 dark:bg-rose-500/15" },
-    { icon: LayoutGrid, color: "text-indigo-500", bg: "bg-indigo-500/10 dark:bg-indigo-500/15" },
-    { icon: Headphones, color: "text-teal-500", bg: "bg-teal-500/10 dark:bg-teal-500/15" }
+  const col1 = [
+    {
+      quote:
+        lang === 'ta'
+          ? '5 நாட்களில் எங்கள் உணவக இணையதளம் தயாரானது. இப்போது வாடிக்கையாளர்கள் நேரடியாக WhatsApp-ல் ஆர்டர் செய்கிறார்கள்.'
+          : 'Launched in 5 days and we started getting direct WhatsApp table bookings the very first week.',
+      author: 'Karthik R. · Spice Route'
+    },
+    {
+      quote:
+        lang === 'ta'
+          ? 'மொபைலில் மிகவும் வேகமாகத் திறக்கிறது. எங்கள் வாடிக்கையாளர்கள் மெனுவை எளிதாகப் பார்க்கிறார்கள்.'
+          : 'Super fast on mobile. Our customers check the digital menu and send orders without calling to ask prices.',
+      author: 'Priya S. · BrewCraft Cafe'
+    },
+    {
+      quote:
+        lang === 'ta'
+          ? 'Admin Panel மூலம் விலைகளை நாமே உடனே மாற்ற முடிவது மிகவும் பயனுள்ளதாக உள்ளது.'
+          : 'Being able to update plan prices and details from the admin panel ourselves saves so much time.',
+      author: 'Arjun M. · FitZone Gym'
+    }
   ];
 
-  return (
-    <section className="py-16 sm:py-24">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-          <span className="text-xs uppercase font-bold tracking-widest text-sky-600 dark:text-sky-400 bg-sky-500/10 px-3 py-1 rounded-full border border-sky-500/20">
-            {t.why.badge}
-          </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {t.why.title}
-          </h2>
-          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
-            {t.why.subtitle}
-          </p>
-        </div>
+  const col2 = [
+    {
+      quote:
+        lang === 'ta'
+          ? 'மறைமுக கட்டணம் இல்லாத தெளிவான விலை மற்றும் சிறந்த வாடிக்கையாளர் சேவை.'
+          : 'Clear upfront pricing with zero hidden fees. Everything promised was delivered on time.',
+      author: 'Dr. Meenakshi · Care Clinic'
+    },
+    {
+      quote:
+        lang === 'ta'
+          ? 'Google Maps இணைப்பால் புதிய வாடிக்கையாளர்கள் எங்கள் கடையை எளிதாகக் கண்டுபிடிக்கிறார்கள்.'
+          : 'Since linking the new site to Google Maps, walk-in calls from nearby neighbourhoods doubled.',
+      author: 'Senthil K. · FreshMart'
+    },
+    {
+      quote:
+        lang === 'ta'
+          ? 'எளிய, அழகான மற்றும் தொழில்முறை வடிவமைப்பு. உள்ளூர் வணிகங்களுக்குச் சிறந்த தேர்வு.'
+          : 'Clean, modern design that makes a local brand look like a national franchise on mobile.',
+      author: 'Divya N. · Aura Salon'
+    }
+  ];
 
-        {/* 8 Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {t.why.cards.map((item, idx) => {
-            const style = styling[idx] || styling[0];
-            const Icon = style.icon;
-            return (
-              <div
-                key={idx}
-                className="p-6 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 shadow-sm hover:shadow-md transition-shadow"
-              >
-                <div className={`w-11 h-11 rounded-xl ${style.bg} flex items-center justify-center ${style.color} mb-4`}>
-                  <Icon className="w-5 h-5" />
-                </div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
-                  {item.title}
-                </h3>
-                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {item.desc}
-                </p>
-              </div>
-            );
-          })}
+  const renderStars = () => (
+    <p className="voices__stars" aria-label="5 out of 5 stars">
+      {[0, 1, 2, 3, 4].map((i) => (
+        <svg key={i} viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M8 1.2l2 4.3 4.7.5-3.5 3.2 1 4.6L8 11.4l-4.2 2.4 1-4.6L1.3 6l4.7-.5z" />
+        </svg>
+      ))}
+    </p>
+  );
+
+  return (
+    <section id="voices" aria-labelledby="voices-title">
+      <div className="voices__sheet m-band" aria-hidden="true" />
+      <div className="voices__inner l-wrap">
+        <h2 className="m-text-3 voices__title" id="voices-title">
+          {lang === 'ta'
+            ? 'உள்ளூர் வணிகங்களின் நம்பிக்கையைப் பெற்ற வடிவமைப்பு.'
+            : 'Built for local founders. Loved by the customers who visit.'}
+        </h2>
+
+        <div className="voices__grid">
+          <figure className="voices__expert">
+            <div className="voices__photo">
+              <img
+                src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=900&q=70"
+                width="1200"
+                height="1200"
+                alt="Local business team reviewing website analytics and customer inquiries"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <blockquote className="voices__quote m-text-4">
+              <p>
+                {lang === 'ta'
+                  ? '“ஒரு உள்ளூர் வணிகத்திற்குத் தேவையானது சிக்கலான பக்கங்கள் அல்ல — வாடிக்கையாளரை உடனே WhatsApp-ல் பேச வைக்கும் தெளிவான மொபைல் அனுபவமே.”'
+                  : '“A local business doesn’t need bloated pages — it needs a fast mobile experience that turns a visitor into a WhatsApp conversation in seconds.”'}
+              </p>
+            </blockquote>
+            <figcaption className="voices__who m-text-6">
+              <span className="voices__badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24" className="w-5 h-5 stroke-current fill-none" strokeWidth="2">
+                  <path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z" />
+                  <path d="M9 12l2 2 4-4" />
+                </svg>
+              </span>
+              <p>
+                Viswaas<br />
+                <span>Founder, Viswaa Web</span>
+              </p>
+            </figcaption>
+          </figure>
+
+          <div className="voices__cols">
+            <ul className="voices__col">
+              {col1.map((item, idx) => (
+                <li key={idx} className="m-card">
+                  {renderStars()}
+                  <p className="m-text">{item.quote}</p>
+                  <p className="m-text-6">{item.author}</p>
+                </li>
+              ))}
+            </ul>
+            <ul className="voices__col">
+              {col2.map((item, idx) => (
+                <li key={idx} className="m-card">
+                  {renderStars()}
+                  <p className="m-text">{item.quote}</p>
+                  <p className="m-text-6">{item.author}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

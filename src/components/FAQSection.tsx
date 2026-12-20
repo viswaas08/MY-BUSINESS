@@ -1,103 +1,82 @@
-import React, { useState, useEffect } from 'react';
-import { ChevronDown, HelpCircle, MessageSquare } from 'lucide-react';
-import { getFaqData } from '../data/faq';
-import { getWhatsAppUrl } from '../config/siteConfig';
-import { SiteSettingsService } from '../services/siteSettingsService';
+import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
 
 export const FAQSection: React.FC = () => {
-  const { t, lang } = useLanguage();
-  const [openIndex, setOpenIndex] = useState<number | null>(0);
-  const [siteSettings, setSiteSettings] = useState(SiteSettingsService.getSettings());
+  const { lang } = useLanguage();
 
-  useEffect(() => {
-    const handleUpdate = () => {
-      setSiteSettings(SiteSettingsService.getSettings());
-    };
-    window.addEventListener('site_settings_updated', handleUpdate);
-    return () => window.removeEventListener('site_settings_updated', handleUpdate);
-  }, []);
-
-  const currentFaqData = (lang === 'en' && siteSettings.faqs && siteSettings.faqs.length > 0)
-    ? siteSettings.faqs
-    : getFaqData(lang);
-
-  const toggle = (idx: number) => {
-    setOpenIndex(openIndex === idx ? null : idx);
-  };
+  const faqs = lang === 'ta'
+    ? [
+        {
+          q: 'இணையதளம் உருவாக்க எத்தனை நாட்கள் ஆகும்?',
+          a: 'Static / Landing Page 2–3 நாட்களிலும், Business Plan 5–7 நாட்களிலும், Enterprise Web App 10–14 நாட்களிலும் முழுமையாகத் தயாராகிவிடும்.'
+        },
+        {
+          q: 'Quotation பெறுவது எப்படி?',
+          a: 'எந்தவொரு திட்டத்திலும் உள்ள "Get Quotation" பொத்தானை அழுத்தினால் போதும் — நேரடியாக உங்கள் விவரங்களுடன் எங்கள் WhatsApp திறக்கும்.'
+        },
+        {
+          q: 'டொமைன் மற்றும் ஹோஸ்டிங் யார் பெயரில் இருக்கும்?',
+          a: '100% உங்கள் பெயரிலேயே இருக்கும். உங்களுக்கு முழு உரிமை மற்றும் Admin கட்டுப்பாடு வழங்கப்படும்.'
+        },
+        {
+          q: 'பிறகு விலைகள் அல்லது மெனுவை மாற்ற முடியுமா?',
+          a: 'ஆம்! Admin Panel மூலம் நீங்களே மாற்றலாம், அல்லது ₹500 / ₹1,000 மாதாந்திர பராமரிப்பு திட்டத்தின் மூலம் எங்களிடம் கூறினால் உடனே மாற்றித் தருவோம்.'
+        },
+        {
+          q: 'கட்டண முறை எப்படி?',
+          a: 'திட்டம் தொடங்கும் போது 50% முன்பணம், தளம் முழுமையாகத் தயாராகி நீங்கள் சரிபார்த்த பிறகு மீதி 50% செலுத்தினால் போதும்.'
+        }
+      ]
+    : [
+        {
+          q: 'How quickly will my website be ready?',
+          a: 'Static Web Pages launch in 2–3 days, Business Plans (All Features) in 5–7 days, and Enterprise Level Plans in 10–14 days.'
+        },
+        {
+          q: 'How do I get an exact quotation?',
+          a: 'Simply tap any "Get Quotation" button or fill out the quick quotation form below — it writes directly to our WhatsApp so we can reply immediately.'
+        },
+        {
+          q: 'Do I own my domain and website code?',
+          a: 'Yes, 100%. Your domain is registered in your name, and you receive full ownership and admin control with zero lock-in.'
+        },
+        {
+          q: 'Can I update prices and details later?',
+          a: 'Yes! You can edit plan prices and site details anytime via your Admin Panel, or choose our ₹500/mo or ₹1,000/mo care plans for hands-free updates.'
+        },
+        {
+          q: 'What is the payment schedule?',
+          a: '50% advance to start design & development, and the remaining 50% only after you review the live preview and approve the launch.'
+        }
+      ];
 
   return (
-    <section id="faq" className="py-16 sm:py-24">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center space-y-4 mb-14">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 text-xs font-bold uppercase tracking-wider border border-sky-500/20">
-            <HelpCircle className="w-3.5 h-3.5" />
-            <span>{t.faq.badge}</span>
-          </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            {t.faq.title}
+    <section id="faq" aria-labelledby="faq-title">
+      <div className="faq__sheet m-band" aria-hidden="true" />
+      <div className="faq__inner l-wrap">
+        <div className="faq__head">
+          <h2 className="m-text-3" id="faq-title">
+            {lang === 'ta' ? 'கேள்விகள், தெளிவான பதில்கள்.' : 'Questions, answered plainly.'}
           </h2>
-          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
-            {t.faq.subtitle}
+          <p className="m-text-8">
+            {lang === 'ta' ? 'மேலும் சந்தேகங்கள் உள்ளதா? ' : 'Still wondering about something? '}
+            <a className="m-link" href="#contact">
+              {lang === 'ta' ? 'நேரடியாக WhatsApp செய்யுங்கள்' : 'Send a WhatsApp note'}
+            </a>
+            {lang === 'ta' ? ' — உடனே பதிலளிப்போம்.' : ' — we reply within minutes.'}
           </p>
         </div>
 
-        {/* Accordion */}
-        <div className="space-y-3.5">
-          {currentFaqData.map((item, idx) => {
-            const isOpen = openIndex === idx;
-            return (
-              <div
-                key={idx}
-                className={`rounded-2xl border transition-all duration-200 overflow-hidden ${
-                  isOpen
-                    ? 'bg-white dark:bg-slate-800 border-sky-500/40 dark:border-sky-400/40 shadow-md'
-                    : 'bg-white/70 dark:bg-slate-800/50 border-slate-200/80 dark:border-slate-700/80 hover:border-slate-300 dark:hover:border-slate-600'
-                }`}
-              >
-                <button
-                  onClick={() => toggle(idx)}
-                  className="w-full px-5 sm:px-6 py-4.5 flex items-center justify-between text-left gap-4 cursor-pointer"
-                  aria-expanded={isOpen}
-                >
-                  <span className="font-semibold text-slate-900 dark:text-white text-sm sm:text-base">
-                    {item.question}
-                  </span>
-                  <div className={`p-1 rounded-full bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 transition-transform duration-200 shrink-0 ${isOpen ? 'rotate-180 bg-sky-100 dark:bg-sky-950 text-sky-600 dark:text-sky-400' : ''}`}>
-                    <ChevronDown className="w-4 h-4" />
-                  </div>
-                </button>
-
-                {isOpen && (
-                  <div className="px-5 sm:px-6 pb-5 pt-1 text-slate-600 dark:text-slate-300 text-xs sm:text-sm leading-relaxed border-t border-slate-100 dark:border-slate-700/60 animate-fadeIn">
-                    {item.answer}
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Still have questions banner */}
-        <div className="mt-12 text-center p-6 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="text-center sm:text-left">
-            <h4 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base">
-              {t.faq.bannerTitle}
-            </h4>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {t.faq.bannerSub}
-            </p>
-          </div>
-          <a
-            href={getWhatsAppUrl("Hi Viswaas, I have a quick question about getting a website for my business.")}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition shrink-0"
-          >
-            <MessageSquare className="w-4 h-4" />
-            <span>{t.faq.whatsappBtn}</span>
-          </a>
+        <div className="faq__list">
+          {faqs.map((item, idx) => (
+            <details key={idx} className="faq__item">
+              <summary className="m-text-5">
+                <span>{item.q}</span>
+                <span className="faq__icon" aria-hidden="true" />
+              </summary>
+              <p className="m-text">{item.a}</p>
+            </details>
+          ))}
         </div>
       </div>
     </section>

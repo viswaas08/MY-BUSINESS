@@ -6,7 +6,6 @@ import { BrandCustomizerProvider } from './context/BrandCustomizerContext';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ScrollToTop } from './components/ScrollToTop';
-import { AnnouncementBar } from './components/AnnouncementBar';
 
 // Agency Pages
 import { Home } from './pages/Home';
@@ -60,9 +59,14 @@ function AppContent() {
   const isAdminPage = location.pathname.startsWith('/admin') || location.pathname.startsWith('/agency') || location.pathname.startsWith('/demo-admin');
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors overflow-x-hidden w-full relative">
+    <div
+      className={
+        !isDemoPage && !isAdminPage
+          ? 'linea-root min-h-screen flex flex-col'
+          : 'min-h-screen flex flex-col bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors overflow-x-hidden w-full relative'
+      }
+    >
       <ScrollToTop />
-      {!isDemoPage && !isAdminPage && <AnnouncementBar />}
       {!isDemoPage && !isAdminPage && <Navbar />}
 
       <div className="flex-1">
