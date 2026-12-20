@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, Clock, RotateCcw, Sparkles, ShieldCheck, ArrowUpRight } from 'lucide-react';
 import { PricingService } from '../services/pricingService';
 import { PricingTier } from '../data/pricing';
+import { demosData } from '../data/demos';
 import { MaintenancePlan } from '../types/agency';
 import { useLanguage } from '../context/LanguageContext';
 import { getWhatsAppUrl } from '../config/siteConfig';
@@ -179,17 +180,27 @@ export const PricingSection: React.FC = () => {
                     </span>
                   </a>
 
-                  {pkg.recommendedDemoId && (
-                    <Link
-                      to={`/demos/${pkg.recommendedDemoId}`}
-                      className={`hidden md:inline-flex items-center justify-center gap-1 w-full text-xs font-semibold ${
-                        isPopular ? 'text-[#33cc7a]' : 'text-[#66574f] hover:text-[#1b1411]'
-                      }`}
-                    >
-                      <span>See Live Demo Preview</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </Link>
-                  )}
+                  {(() => {
+                    const demoId = pkg.recommendedDemoId || (pkg.id === 'static-landing' ? 'shop' : pkg.id === 'business' ? 'restaurant' : 'gym');
+                    const matchedDemo = demosData.find((d) => d.id === demoId);
+                    return (
+                      <Link
+                        to={`/demos/${demoId}`}
+                        className={`demo-pill-fluid inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-full text-xs font-bold border transition ${
+                          isPopular
+                            ? 'bg-white/10 border-white/20 text-[#33cc7a] hover:bg-white/20'
+                            : 'bg-[#eee5dc] border-[#1b1411]/10 text-[#1b1411] hover:bg-[#33cc7a] hover:border-[#33cc7a]'
+                        }`}
+                      >
+                        <span>
+                          {lang === 'ta'
+                            ? `நேரலை மாதிரி: ${matchedDemo?.businessName || 'Demo'}`
+                            : `Live Demo: ${matchedDemo?.businessName || 'Preview'}`}
+                        </span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </Link>
+                    );
+                  })()}
                 </div>
               </div>
             );
@@ -249,6 +260,14 @@ export const PricingSection: React.FC = () => {
                   <i />
                 </span>
               </a>
+
+              <Link
+                to={`/demos/${customTier.recommendedDemoId || 'clinic'}`}
+                className="demo-pill-fluid inline-flex items-center justify-center gap-1.5 w-full py-2.5 px-4 rounded-full bg-white/10 border border-white/20 text-[#33cc7a] hover:bg-white/20 text-xs font-bold transition"
+              >
+                <span>{lang === 'ta' ? 'நேரலை மாதிரி: CarePoint Clinic' : 'Live Demo: CarePoint Clinic'}</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         )}

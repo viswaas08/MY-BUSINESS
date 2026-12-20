@@ -66,7 +66,7 @@ export const Navbar: React.FC = () => {
     `Hi ${siteSettings.brand.developer || 'Viswaas'}, I would like to get a quotation for a website for my business.`
   );
 
-  const brandName = siteSettings.brand.name || 'Viswaa Web';
+  const brandName = siteSettings.brand.name || 'Wobbles WebStudio';
 
   return (
     <header className="on-dark" id="nav">

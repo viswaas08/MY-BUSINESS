@@ -24,8 +24,19 @@ export const SalonDemo: React.FC = () => {
   const brandName = getBrandName('Glow Studio');
   const [pageView, setPageView] = useState<'landing' | 'order'>('landing');
   const [activeTab, setActiveTab] = useState<'Hair' | 'Skin' | 'Makeup' | 'Bridal'>('Hair');
+  const [selectedServices, setSelectedServices] = useState<Array<{ name: string; price: number }>>([]);
   const [appointmentModal, setAppointmentModal] = useState(false);
   useReveal([activeTab, pageView]);
+
+  const toggleServiceEstimate = (item: { name: string; price: number }) => {
+    setSelectedServices((prev) =>
+      prev.some((s) => s.name === item.name)
+        ? prev.filter((s) => s.name !== item.name)
+        : [...prev, item]
+    );
+  };
+
+  const estimatedTotal = selectedServices.reduce((sum, s) => sum + s.price, 0);
   const [aptForm, setAptForm] = useState({
     name: '',
     phone: '',
@@ -243,29 +254,60 @@ export const SalonDemo: React.FC = () => {
                 </p>
               </div>
 
-              <div className="pt-4 mt-4 border-t border-[#2a2030] flex items-center justify-between">
+              <div className="pt-4 mt-4 border-t border-[#2a2030] flex items-center justify-between gap-2">
                 <button
-                  onClick={() => {
-                    setAptForm({ ...aptForm, service: item.name });
-                    setAppointmentModal(true);
-                  }}
-                  className="text-xs font-bold text-rose-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                  type="button"
+                  onClick={() => toggleServiceEstimate(item)}
+                  className={`demo-pill-fluid px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                    selectedServices.some((s) => s.name === item.name)
+                      ? 'bg-rose-500 text-white'
+                      : 'bg-[#281f30] text-rose-300 hover:bg-rose-500/20'
+                  }`}
                 >
-                  Book this service →
+                  {selectedServices.some((s) => s.name === item.name) ? '✓ Added to Package' : '+ Add to Estimate'}
                 </button>
-                <a
-                  href={getWhatsAppUrl(`Hi ${brandName}, I want to inquire about: ${item.name} (₹${item.price})`)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-xs text-emerald-400 hover:underline flex items-center gap-1"
-                >
-                  <MessageSquare className="w-3 h-3" /> WhatsApp
-                </a>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => {
+                      setAptForm({ ...aptForm, service: item.name });
+                      setAppointmentModal(true);
+                    }}
+                    className="text-xs font-bold text-rose-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                  >
+                    Book →
+                  </button>
+                  <a
+                    href={getWhatsAppUrl(`Hi ${brandName}, I want to inquire about: ${item.name} (₹${item.price})`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs text-emerald-400 hover:underline flex items-center gap-1"
+                  >
+                    <MessageSquare className="w-3 h-3" /> WhatsApp
+                  </a>
+                </div>
               </div>
             </div>
           ))}
         </div>
       </section>
+      )}
+
+      {selectedServices.length > 0 && (
+        <div className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-20 z-40 animate-scaleIn">
+          <button
+            type="button"
+            onClick={() => {
+              const summary = selectedServices.map((s) => `• ${s.name} (₹${s.price})`).join('\n');
+              window.open(getWhatsAppUrl(`Hi ${brandName}, I'd like to book this custom salon package:\n\n${summary}\n\n*Estimated Total: ₹${estimatedTotal}*`), '_blank');
+            }}
+            className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-gradient-to-r from-rose-500 to-pink-600 text-white font-extrabold text-xs sm:text-sm flex items-center justify-between sm:justify-center gap-4 shadow-2xl cursor-pointer"
+          >
+            <span>{selectedServices.length} {selectedServices.length === 1 ? 'Service' : 'Services'} • ₹{estimatedTotal}</span>
+            <span className="px-2.5 py-1 rounded-lg bg-white text-rose-600 text-xs font-bold">
+              Book Package on WhatsApp →
+            </span>
+          </button>
+        </div>
       )}
 
       {/* Appointment Modal */}

@@ -7,9 +7,12 @@ import {
   MapPin, 
   Star, 
   MessageSquare, 
-  Check, 
-  Gift, 
-  Send
+  Check,
+  Gift,
+  Send,
+  ShoppingBag,
+  Plus,
+  Minus
 } from 'lucide-react';
 import { DemoFloatingCTA } from '../../components/DemoFloatingCTA';
 import { getWhatsAppUrl } from '../../config/siteConfig';
@@ -22,7 +25,9 @@ export const BakeryDemo: React.FC = () => {
   const { getBrandName } = useBrandCustomizer();
   const brandName = getBrandName('Sweet Crumbs Bakery');
   const [pageView, setPageView] = useState<'landing' | 'order'>('landing');
-  useReveal([pageView]);
+  const [activeCategory, setActiveCategory] = useState<string>('All');
+  const [cart, setCart] = useState<Record<string, number>>({});
+  useReveal([pageView, activeCategory]);
 
   const [cakeForm, setCakeForm] = useState({
     flavor: 'Belgian Truffle Chocolate',
@@ -298,15 +303,33 @@ export const BakeryDemo: React.FC = () => {
 
       {/* Fresh Bakes Menu */}
       <section id="menu" className="scroll-mt-24 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center space-y-2 mb-10" data-reveal>
+        <div className="text-center space-y-3 mb-10" data-reveal>
           <h2 className="text-3xl font-extrabold font-serif text-[#2c2420]">
             Fresh Daily Bakery Menu
           </h2>
           <p className="text-xs text-[#735e55]">Baked fresh at 6:30 AM every day.</p>
+          <div className="flex items-center sm:justify-center gap-2 pt-2 overflow-x-auto no-scrollbar pb-1 sm:flex-wrap">
+            {['All', ...Array.from(new Set(bakeryItems.map((i) => i.category)))].map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setActiveCategory(cat)}
+                className={`demo-pill-fluid px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer ${
+                  activeCategory === cat
+                    ? 'bg-[#e17b88] text-white shadow-sm'
+                    : 'bg-white border border-[#ebdcd5] text-[#735e55] hover:bg-[#f7ece7]'
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {bakeryItems.map((item, idx) => (
+          {bakeryItems
+            .filter((item) => activeCategory === 'All' || item.category === activeCategory)
+            .map((item, idx) => (
             <div key={item.id} data-reveal style={{ '--reveal-i': idx % 3 } as React.CSSProperties} className="group demo-card-fluid rounded-2xl bg-white border border-[#ebdcd5] overflow-hidden shadow-sm hover:shadow-xl">
               <div className="h-44 overflow-hidden relative">
                 <img src={item.image} alt={item.name} className="w-full h-full object-cover demo-img-zoom" />
@@ -318,14 +341,41 @@ export const BakeryDemo: React.FC = () => {
                 <span className="text-[10px] text-[#e17b88] uppercase font-bold tracking-wider">{item.category}</span>
                 <h4 className="font-bold text-sm text-[#2c2420]">{item.name}</h4>
                 <p className="text-xs text-[#735e55] leading-relaxed">{item.desc}</p>
-                <div className="pt-2">
+                <div className="pt-2 flex items-center justify-between gap-2">
+                  {cart[item.id] ? (
+                    <div className="flex items-center gap-2 bg-[#faf7f5] border border-[#ebdcd5] px-2 py-1 rounded-xl">
+                      <button
+                        type="button"
+                        onClick={() => setCart((p) => { const n = (p[item.id] || 0) - 1; if (n <= 0) { const c = { ...p }; delete c[item.id]; return c; } return { ...p, [item.id]: n }; })}
+                        className="p-1 rounded-lg hover:bg-[#ebdcd5] text-[#2c2420] cursor-pointer"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="text-xs font-bold text-[#e17b88] w-4 text-center">{cart[item.id]}</span>
+                      <button
+                        type="button"
+                        onClick={() => setCart((p) => ({ ...p, [item.id]: (p[item.id] || 0) + 1 }))}
+                        className="p-1 rounded-lg hover:bg-[#ebdcd5] text-[#2c2420] cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => setCart((p) => ({ ...p, [item.id]: 1 }))}
+                      className="demo-pill-fluid px-3 py-1.5 rounded-xl bg-[#e17b88]/15 text-[#e17b88] hover:bg-[#e17b88] hover:text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add to Box
+                    </button>
+                  )}
                   <a
                     href={getWhatsAppUrl(`Hi ${brandName}, I'd like to order: ${item.name} (₹${item.price})`)}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs text-emerald-600 font-bold hover:underline"
                   >
-                    <MessageSquare className="w-3.5 h-3.5" /> Order on WhatsApp
+                    <MessageSquare className="w-3.5 h-3.5" /> WhatsApp
                   </a>
                 </div>
               </div>
@@ -335,6 +385,35 @@ export const BakeryDemo: React.FC = () => {
       </section>
       </>
       )}
+
+      {Object.keys(cart).length > 0 && (() => {
+        const items = Object.entries(cart).map(([id, qty]) => {
+          const found = bakeryItems.find((b) => b.id === id);
+          return found ? { ...found, qty } : null;
+        }).filter(Boolean) as Array<(typeof bakeryItems)[number] & { qty: number }>;
+        const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+        const count = items.reduce((s, i) => s + i.qty, 0);
+        return (
+          <div className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-20 z-40 animate-scaleIn">
+            <button
+              type="button"
+              onClick={() => {
+                const lines = items.map((i) => `• ${i.qty}x ${i.name} (₹${i.price * i.qty})`);
+                window.open(getWhatsAppUrl(`Hi ${brandName}, here is my bakery box order:\n\n${lines.join('\n')}\n\n*Total: ₹${total}*`), '_blank');
+              }}
+              className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-[#e17b88] hover:bg-[#cf6875] text-white font-extrabold text-xs sm:text-sm flex items-center justify-between sm:justify-center gap-4 shadow-2xl cursor-pointer"
+            >
+              <span className="flex items-center gap-2">
+                <ShoppingBag className="w-4 h-4" />
+                <span>{count} {count === 1 ? 'item' : 'items'} • ₹{total}</span>
+              </span>
+              <span className="px-2.5 py-1 rounded-lg bg-white text-[#2c2420] text-xs font-bold">
+                Order Box on WhatsApp →
+              </span>
+            </button>
+          </div>
+        );
+      })()}
 
       <DemoFloatingCTA
         businessName={brandName}

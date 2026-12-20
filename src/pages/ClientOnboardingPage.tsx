@@ -252,7 +252,7 @@ Hi Viswaas, I have completed the website onboarding form and would like to confi
                 Registration Successful
               </span>
               <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">
-                Welcome to Viswaa Web Systems!
+                Welcome to Wobbles WebStudio!
               </h2>
               <p className="text-slate-600 dark:text-slate-300 text-sm max-w-lg mx-auto">
                 Your onboarding dossier for <strong>{formData.businessName}</strong> has been saved directly to our client management system.

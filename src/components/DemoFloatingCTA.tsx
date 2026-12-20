@@ -26,7 +26,7 @@ export const DemoFloatingCTA: React.FC<DemoFloatingCTAProps> = ({
 
   const directWhatsApp = () => {
     const url = getWhatsAppUrl(
-      `Hi Viswaas, I was reviewing the "${effectiveBusinessName}" (${businessType}) demo website on Viswaa Web and I want a similar website for my business.`
+      `Hi Viswaas, I was reviewing the "${effectiveBusinessName}" (${businessType}) demo website on Wobbles WebStudio and I want a similar website for my business.`
     );
     window.open(url, '_blank');
   };

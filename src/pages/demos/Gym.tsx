@@ -23,7 +23,15 @@ export const GymDemo: React.FC = () => {
   const { getBrandName } = useBrandCustomizer();
   const brandName = getBrandName('Forge Fitness');
   const [pageView, setPageView] = useState<'landing' | 'order'>('landing');
+  const [bmiHeight, setBmiHeight] = useState('172');
+  const [bmiWeight, setBmiWeight] = useState('72');
   useReveal([pageView]);
+
+  const hMeters = Math.max(1.2, (parseFloat(bmiHeight) || 172) / 100);
+  const wKg = Math.max(30, parseFloat(bmiWeight) || 72);
+  const bmiValue = (wKg / (hMeters * hMeters)).toFixed(1);
+  const bmiNum = parseFloat(bmiValue);
+  const bmiCategory = bmiNum < 18.5 ? 'Lean / Muscle Gain' : bmiNum < 25 ? 'Fit / Strength Focus' : 'Fat Loss & Conditioning';
   const [trialForm, setTrialForm] = useState({
     name: '',
     phone: '',
@@ -226,6 +234,48 @@ export const GymDemo: React.FC = () => {
           <p className="text-xs sm:text-sm text-[#a0a5ad]">
             No hidden maintenance charges or surprise admission fees.
           </p>
+        </div>
+
+        {/* Interactive BMI & Goal Recommender */}
+        <div className="mb-10 p-5 sm:p-6 rounded-3xl bg-[#13161a] border border-[#252a31] grid grid-cols-1 md:grid-cols-12 gap-5 items-center" data-reveal>
+          <div className="md:col-span-4 space-y-1">
+            <span className="text-[10px] font-black uppercase tracking-widest text-[#84cc16]">Quick Fitness Check</span>
+            <h3 className="text-lg font-black text-white uppercase">BMI & Goal Calculator</h3>
+            <p className="text-xs text-[#a0a5ad]">Enter your height & weight to get an instant training recommendation.</p>
+          </div>
+          <div className="md:col-span-4 grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] font-bold text-[#a0a5ad] mb-1">Height (cm)</label>
+              <input
+                type="number"
+                value={bmiHeight}
+                onChange={(e) => setBmiHeight(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[#0d0f11] border border-[#2e343d] text-sm font-bold text-white focus:outline-none focus:border-[#84cc16]"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-bold text-[#a0a5ad] mb-1">Weight (kg)</label>
+              <input
+                type="number"
+                value={bmiWeight}
+                onChange={(e) => setBmiWeight(e.target.value)}
+                className="w-full px-3 py-2 rounded-xl bg-[#0d0f11] border border-[#2e343d] text-sm font-bold text-white focus:outline-none focus:border-[#84cc16]"
+              />
+            </div>
+          </div>
+          <div className="md:col-span-4 flex items-center justify-between gap-3 bg-[#181d22] p-4 rounded-2xl border border-[#84cc16]/30">
+            <div>
+              <span className="text-[10px] uppercase font-bold text-[#a0a5ad] block">Your BMI: <strong className="text-[#84cc16] text-sm">{bmiValue}</strong></span>
+              <span className="text-xs font-extrabold text-white">{bmiCategory}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => window.open(getWhatsAppUrl(`Hi ${brandName}, my BMI is ${bmiValue} (${bmiCategory}). I'd like a training plan recommendation!`), '_blank')}
+              className="demo-pill-fluid px-3.5 py-2 rounded-xl bg-[#84cc16] text-[#0d0f11] font-black text-xs uppercase cursor-pointer shrink-0"
+            >
+              Get Plan →
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

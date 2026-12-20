@@ -42,7 +42,7 @@ export interface WebsiteDetails {
   faqs: FAQItem[];
 }
 
-const SETTINGS_STORAGE_KEY = 'viswaa_site_settings_v1';
+const SETTINGS_STORAGE_KEY = 'wobbles_site_settings_v1';
 
 export const defaultWebsiteDetails: WebsiteDetails = {
   brand: {

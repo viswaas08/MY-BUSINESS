@@ -30,7 +30,7 @@ export const Hero: React.FC = () => {
     lang === 'ta'
       ? 'உணவகங்கள், கஃபேக்கள் மற்றும் உள்ளூர் வணிகங்களுக்கான நவீன, மொபைல்-முதல் இணையதளங்கள் — நேரடி WhatsApp ஆர்டர்கள் மற்றும் Google Maps உடன்.'
       : heroSettings.supporting ||
-        'Viswaa Web turns your business profile into a fast, mobile-first website with instant WhatsApp quotations, digital menus, and Google Maps discovery.';
+        'Wobbles WebStudio turns your business profile into a fast, mobile-first website with instant WhatsApp quotations, digital menus, and Google Maps discovery.';
 
   return (
     <section className="on-dark" id="hero" aria-labelledby="hero-title">

@@ -446,7 +446,7 @@ export const translations: Record<Language, Translations> = {
       ]
     },
     why: {
-      badge: "Why Partner With Viswaa Web",
+      badge: "Why Partner With Wobbles WebStudio",
       title: "Built for Real Reliability & Local Conversions",
       subtitle: "I don't make unrealistic promises. I deliver clean, fast, and modern digital storefronts that make your business look world-class.",
       cards: [
@@ -526,7 +526,7 @@ export const translations: Record<Language, Translations> = {
       navigation: "Navigation",
       workingDemos: "Working Demos",
       directContact: "Direct Contact",
-      rights: "© 2026 Viswaa Web. All rights reserved.",
+      rights: "© 2026 Wobbles WebStudio • Crafted by Viswaa Web. All rights reserved.",
       builtBy: "Architected & Built by Viswaas • Full-Stack Developer for Local Businesses",
     },
     floating: {

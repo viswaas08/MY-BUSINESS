@@ -1,4 +1,4 @@
-// Site configuration for Viswaa Web freelance agency
+// Site configuration for Wobbles WebStudio freelance agency
 // Centralized configuration makes it easy to update contact details, pricing, and services.
 
 export interface SiteConfig {
@@ -23,11 +23,11 @@ export interface SiteConfig {
 
 export const siteConfig: SiteConfig = {
   brand: {
-    name: "VISWAA WEB",
+    name: "WOBBLES WEBSTUDIO",
     tagline: "Modern websites that help local businesses get discovered, build trust and get more customers.",
     subheadline: "Professional websites for restaurants, cafes, shops and local businesses — designed for mobile and built to convert visitors into customers.",
     developer: "Viswaas",
-    title: "Viswaa Web — Websites for Restaurants, Cafes & Local Businesses",
+    title: "Wobbles WebStudio — Websites for Restaurants, Cafes & Local Businesses",
     description: "Modern responsive websites for restaurants, cafes, shops and local businesses. Fast loading, mobile first, and designed to convert local customers.",
     trustLine: "React • Modern UI • Mobile First • Fast Deployment",
   },
@@ -47,13 +47,13 @@ export const siteConfig: SiteConfig = {
  */
 export function getWhatsAppUrl(customMessage?: string): string {
   try {
-    const data = localStorage.getItem('viswaa_site_settings_v1');
+    const data = localStorage.getItem('wobbles_site_settings_v1');
     if (data) {
       const parsed = JSON.parse(data);
       const rawNumber = parsed.contact?.whatsappNumber || siteConfig.contact.whatsappNumber;
       const cleanNumber = rawNumber.replace(/[^0-9]/g, "");
       const devName = parsed.brand?.developer || "Viswaas";
-      const brandName = parsed.brand?.name || "Viswaa Web";
+      const brandName = parsed.brand?.name || "Wobbles WebStudio";
       const defaultMsg = `Hi ${devName}, I saw your portfolio on ${brandName} and would like to discuss a website for my business.`;
       const encodedText = encodeURIComponent(customMessage || defaultMsg);
       return `https://wa.me/${cleanNumber}?text=${encodedText}`;
@@ -62,7 +62,7 @@ export function getWhatsAppUrl(customMessage?: string): string {
     // fallback to static siteConfig
   }
   const cleanNumber = siteConfig.contact.whatsappNumber.replace(/[^0-9]/g, "");
-  const defaultMsg = "Hi Viswaas, I saw your portfolio on Viswaa Web and would like to discuss a website for my business.";
+  const defaultMsg = "Hi Viswaas, I saw your portfolio on Wobbles WebStudio and would like to discuss a website for my business.";
   const encodedText = encodeURIComponent(customMessage || defaultMsg);
   return `https://wa.me/${cleanNumber}?text=${encodedText}`;
 }

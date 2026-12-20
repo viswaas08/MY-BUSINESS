@@ -100,7 +100,7 @@ export const WhyChooseMe: React.FC = () => {
               </span>
               <p>
                 Viswaas<br />
-                <span>Founder, Viswaa Web</span>
+                <span>Founder, Wobbles WebStudio</span>
               </p>
             </figcaption>
           </figure>

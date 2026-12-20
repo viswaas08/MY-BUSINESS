@@ -17,7 +17,7 @@ export const ListenSection: React.FC = () => {
         <p className="m-text-4 listen__lead">
           {lang === 'ta'
             ? 'குழப்பமான PDF மெனுக்கள் இல்லை, மெதுவான பக்கங்கள் இல்லை. அருகிலுள்ள வாடிக்கையாளர்கள் உங்கள் சேவைகளைப் பார்த்து உடனே WhatsApp-ல் தொடர்பு கொள்ளும் வகையில் உருவாக்கப்பட்டது.'
-            : 'No clunky PDFs, no slow pages, no lost enquiries. Viswaa Web builds mobile-first websites so nearby customers find you on Google and message you on WhatsApp in one tap.'}
+            : 'No clunky PDFs, no slow pages, no lost enquiries. Wobbles WebStudio builds mobile-first websites so nearby customers find you on Google and message you on WhatsApp in one tap.'}
         </p>
       </div>
 

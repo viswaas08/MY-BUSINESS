@@ -11,7 +11,11 @@ import {
   Cookie, 
   ChevronRight,
   Flame,
-  Phone
+  Phone,
+  ShoppingBag,
+  Plus,
+  Minus,
+  Search
 } from 'lucide-react';
 import { DemoFloatingCTA } from '../../components/DemoFloatingCTA';
 import { getWhatsAppUrl } from '../../config/siteConfig';
@@ -123,13 +127,45 @@ export const CafeDemo: React.FC = () => {
   const brandName = getBrandName('Brew & Bean');
   const [pageView, setPageView] = useState<'landing' | 'order'>('landing');
   const [activeTab, setActiveTab] = useState<string>('All');
-  useReveal([activeTab, pageView]);
+  const [searchQuery, setSearchQuery] = useState<string>('');
+  const [cart, setCart] = useState<Record<string, number>>({});
+  useReveal([activeTab, searchQuery, pageView]);
 
   const categories = ['All', 'Coffee', 'Tea', 'Cold Drinks', 'Desserts', 'Snacks'];
 
-  const filteredItems = activeTab === 'All'
-    ? cafeMenu
-    : cafeMenu.filter((i) => i.category === activeTab);
+  const filteredItems = cafeMenu.filter((i) => {
+    const matchCat = activeTab === 'All' || i.category === activeTab;
+    const matchSearch = !searchQuery.trim() || i.name.toLowerCase().includes(searchQuery.toLowerCase()) || i.notes.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchCat && matchSearch;
+  });
+
+  const updateCart = (id: string, delta: number) => {
+    setCart((prev) => {
+      const nextQty = (prev[id] || 0) + delta;
+      if (nextQty <= 0) {
+        const copy = { ...prev };
+        delete copy[id];
+        return copy;
+      }
+      return { ...prev, [id]: nextQty };
+    });
+  };
+
+  const cartItems = Object.entries(cart)
+    .map(([id, qty]) => {
+      const item = cafeMenu.find((m) => m.id === id);
+      return item ? { ...item, qty } : null;
+    })
+    .filter(Boolean) as Array<CafeItem & { qty: number }>;
+
+  const cartCount = cartItems.reduce((sum, i) => sum + i.qty, 0);
+  const cartTotal = cartItems.reduce((sum, i) => sum + i.price * i.qty, 0);
+
+  const handleCheckoutWhatsApp = () => {
+    const lines = cartItems.map((i) => `• ${i.qty}x ${i.name} (₹${i.price * i.qty})`);
+    const msg = `Hi ${brandName}, I'd like to place a cafe order:\n\n${lines.join('\n')}\n\n*Total: ₹${cartTotal}*\nPlease confirm pickup/table availability!`;
+    window.open(getWhatsAppUrl(msg), '_blank');
+  };
 
   const handleWhatsAppOrder = (dish: string, price: number) => {
     const msg = `Hi ${brandName}, I would like to order *${dish}* (₹${price}) for pickup/table.`;
@@ -158,10 +194,9 @@ export const CafeDemo: React.FC = () => {
           </div>
 
           <nav className="hidden md:flex items-center gap-6 text-xs uppercase tracking-wider font-semibold text-[#cfbeae]">
-            <a href="#specialty" className="hover:text-[#c58f5e] transition">Specialty</a>
-            <a href="#menu" className="hover:text-[#c58f5e] transition">Menu</a>
-            <a href="#about" className="hover:text-[#c58f5e] transition">Our Roastery</a>
-            <a href="#location" className="hover:text-[#c58f5e] transition">Hours & Location</a>
+            <button type="button" onClick={() => { setPageView('landing'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-[#c58f5e] transition cursor-pointer bg-transparent border-0">Home</button>
+            <button type="button" onClick={() => { setPageView('order'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="hover:text-[#c58f5e] transition cursor-pointer bg-transparent border-0">Menu & Order</button>
+            <a href="#location" onClick={() => setPageView('order')} className="hover:text-[#c58f5e] transition">Hours & Location</a>
           </nav>
 
           <a
@@ -317,11 +352,21 @@ export const CafeDemo: React.FC = () => {
       <>
       <section id="menu" className="scroll-mt-24 py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto space-y-3 mb-10" data-reveal>
+          <div className="text-center max-w-2xl mx-auto space-y-4 mb-10" data-reveal>
             <h2 className="text-3xl sm:text-4xl font-black text-[#f7f2ea]">
               The {brandName} Menu
             </h2>
-            <div className="flex items-center sm:justify-center gap-2 pt-2 overflow-x-auto no-scrollbar pb-2 px-1 sm:flex-wrap">
+            <div className="relative max-w-md mx-auto">
+              <Search className="w-4 h-4 text-[#a39080] absolute left-3.5 top-3" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search coffee, cold brew, croissants..."
+                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#1c1611] border border-[#3d2f23] focus:border-[#c58f5e] text-xs sm:text-sm text-[#f7f2ea] placeholder-[#a39080] focus:outline-none"
+              />
+            </div>
+            <div className="flex items-center sm:justify-center gap-2 pt-1 overflow-x-auto no-scrollbar pb-2 px-1 sm:flex-wrap">
               {categories.map((cat) => (
                 <button
                   key={cat}
@@ -356,13 +401,42 @@ export const CafeDemo: React.FC = () => {
                   </div>
                   <p className="text-xs text-[#a39080] mt-1 line-clamp-2">{item.notes}</p>
                 </div>
-                <button
-                  onClick={() => handleWhatsAppOrder(item.name, item.price)}
-                  className="p-2 rounded-lg bg-[#241c15] text-[#c58f5e] hover:bg-[#c58f5e] hover:text-[#14100c] transition shrink-0"
-                  title="Order on WhatsApp"
-                >
-                  <MessageSquare className="w-4 h-4" />
-                </button>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  {cart[item.id] ? (
+                    <div className="flex items-center gap-1.5 bg-[#241c15] border border-[#c58f5e]/40 px-1.5 py-1 rounded-xl">
+                      <button
+                        type="button"
+                        onClick={() => updateCart(item.id, -1)}
+                        className="p-1 rounded-lg text-[#cfbeae] hover:bg-[#3d2f23] cursor-pointer"
+                      >
+                        <Minus className="w-3 h-3" />
+                      </button>
+                      <span className="text-xs font-bold text-[#c58f5e] w-4 text-center">{cart[item.id]}</span>
+                      <button
+                        type="button"
+                        onClick={() => updateCart(item.id, 1)}
+                        className="p-1 rounded-lg text-[#cfbeae] hover:bg-[#3d2f23] cursor-pointer"
+                      >
+                        <Plus className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => updateCart(item.id, 1)}
+                      className="demo-pill-fluid px-3 py-1.5 rounded-xl bg-[#c58f5e]/15 text-[#c58f5e] hover:bg-[#c58f5e] hover:text-[#14100c] text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" /> Add
+                    </button>
+                  )}
+                  <button
+                    onClick={() => handleWhatsAppOrder(item.name, item.price)}
+                    className="p-2 rounded-lg bg-[#241c15] text-[#c58f5e] hover:bg-[#c58f5e] hover:text-[#14100c] transition shrink-0 cursor-pointer"
+                    title="Quick Order on WhatsApp"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -417,6 +491,24 @@ export const CafeDemo: React.FC = () => {
         </div>
       </section>
       </>
+      )}
+
+      {cartCount > 0 && (
+        <div className="fixed bottom-20 left-4 right-4 sm:left-auto sm:right-6 sm:bottom-20 z-40 animate-scaleIn">
+          <button
+            type="button"
+            onClick={handleCheckoutWhatsApp}
+            className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-[#c58f5e] hover:bg-[#d69f6e] text-[#14100c] font-extrabold text-xs sm:text-sm flex items-center justify-between sm:justify-center gap-4 shadow-2xl cursor-pointer"
+          >
+            <span className="flex items-center gap-2">
+              <ShoppingBag className="w-4 h-4" />
+              <span>{cartCount} {cartCount === 1 ? 'item' : 'items'} • ₹{cartTotal}</span>
+            </span>
+            <span className="px-2.5 py-1 rounded-lg bg-[#14100c] text-[#f7f2ea] text-xs font-bold">
+              Order on WhatsApp →
+            </span>
+          </button>
+        </div>
       )}
 
       <DemoFloatingCTA

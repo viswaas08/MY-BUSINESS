@@ -14,7 +14,7 @@ export const Footer: React.FC = () => {
     return () => window.removeEventListener('site_settings_updated', handleUpdate);
   }, []);
 
-  const brandName = siteSettings.brand.name || 'Viswaa Web';
+  const brandName = siteSettings.brand.name || 'Wobbles WebStudio';
   const emailDisplay = siteSettings.contact.email || siteConfig.contact.email;
   const phoneDisplay = siteSettings.contact.phoneDisplay || siteConfig.contact.phoneDisplay;
 
@@ -121,7 +121,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="footer__legal m-text-7">
-          <p>© {new Date().getFullYear()} {brandName}. Built in Coimbatore, India.</p>
+          <p>© {new Date().getFullYear()} {brandName} • Built in Coimbatore, India • Crafted by <strong className="text-[#33cc7a] font-semibold">Viswaa Web</strong></p>
           <ul>
             <li>
               <a className="m-link" href="#pricing">Pricing</a>
