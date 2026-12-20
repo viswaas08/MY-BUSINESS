@@ -16,12 +16,16 @@ import { DemoFloatingCTA } from '../../components/DemoFloatingCTA';
 import { getWhatsAppUrl } from '../../config/siteConfig';
 import { BrandCustomizerBar } from '../../components/BrandCustomizerBar';
 import { useBrandCustomizer } from '../../context/BrandCustomizerContext';
+import { useReveal } from '../../utils/useReveal';
+import { DemoPageSwitch } from '../../components/DemoPageSwitch';
 
 export const SalonDemo: React.FC = () => {
   const { getBrandName } = useBrandCustomizer();
   const brandName = getBrandName('Glow Studio');
+  const [pageView, setPageView] = useState<'landing' | 'order'>('landing');
   const [activeTab, setActiveTab] = useState<'Hair' | 'Skin' | 'Makeup' | 'Bridal'>('Hair');
   const [appointmentModal, setAppointmentModal] = useState(false);
+  useReveal([activeTab, pageView]);
   const [aptForm, setAptForm] = useState({
     name: '',
     phone: '',
@@ -57,6 +61,7 @@ export const SalonDemo: React.FC = () => {
   const handleAptSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setBooked(true);
+    handleWhatsAppBooking();
   };
 
   const handleWhatsAppBooking = () => {
@@ -101,6 +106,17 @@ export const SalonDemo: React.FC = () => {
         </div>
       </header>
 
+      <DemoPageSwitch
+        pageView={pageView}
+        onChange={setPageView}
+        orderLabel="Services & Book"
+        brandName={brandName}
+        accentClass="bg-rose-500 text-white"
+        dark
+      />
+
+      {pageView === 'landing' && (
+      <>
       {/* Hero */}
       <section className="relative py-20 lg:py-28 overflow-hidden bg-gradient-to-b from-[#1c1521] to-[#110f13]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -171,10 +187,13 @@ export const SalonDemo: React.FC = () => {
           </div>
         </div>
       </section>
+      </>
+      )}
 
       {/* Services Section with Tabs */}
-      <section id="services" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto space-y-3 mb-10">
+      {pageView === 'order' && (
+      <section id="services" className="scroll-mt-24 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto space-y-3 mb-10" data-reveal>
           <span className="text-xs uppercase font-bold text-rose-400 tracking-widest">
             Transparent Pricing Rate Card
           </span>
@@ -187,7 +206,7 @@ export const SalonDemo: React.FC = () => {
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
+                className={`demo-pill-fluid px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
                   activeTab === tab
                     ? 'bg-rose-500 text-white shadow-md shadow-rose-500/20'
                     : 'bg-[#1e1823] text-[#b8aab9] hover:bg-[#281f30]'
@@ -202,8 +221,10 @@ export const SalonDemo: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
           {salonServices[activeTab].map((item, idx) => (
             <div
-              key={idx}
-              className="p-5 rounded-2xl bg-[#1b1520] border border-[#2d2233] flex flex-col justify-between hover:border-rose-500/40 transition group"
+              key={`${activeTab}-${idx}`}
+              data-reveal
+              style={{ '--reveal-i': idx % 2 } as React.CSSProperties}
+              className="demo-card-fluid p-5 rounded-2xl bg-[#1b1520] border border-[#2d2233] flex flex-col justify-between hover:border-rose-500/40 group"
             >
               <div className="space-y-2">
                 <div className="flex items-start justify-between gap-3">
@@ -233,7 +254,7 @@ export const SalonDemo: React.FC = () => {
                   Book this service →
                 </button>
                 <a
-                  href={getWhatsAppUrl(`Hi Glow Studio, I want to inquire about: ${item.name} (₹${item.price})`)}
+                  href={getWhatsAppUrl(`Hi ${brandName}, I want to inquire about: ${item.name} (₹${item.price})`)}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-xs text-emerald-400 hover:underline flex items-center gap-1"
@@ -245,6 +266,7 @@ export const SalonDemo: React.FC = () => {
           ))}
         </div>
       </section>
+      )}
 
       {/* Appointment Modal */}
       {appointmentModal && (

@@ -1,0 +1,294 @@
+/* Linea Scroll-Driven Motion & Scene Animations */
+@property --motion-ink { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --listen-p { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --start-bar { syntax: '<number>'; inherits: true; initial-value: 0; }
+
+/* Shared Motion Primitives */
+[data-8b-live] {
+  --ease-expo-out: linear(0, 0.1587, 0.2915, 0.403, 0.4969, 0.576, 0.6429, 0.6996, 0.7476, 0.7883, 0.8229, 0.8523, 0.8772, 0.8983, 0.9162, 0.9312, 0.9438, 0.9544, 0.9632, 0.9705, 0.9766, 0.9815, 0.9855, 0.9887, 0.9913, 0.9933, 0.9949, 0.9962, 0.9971, 0.9979, 0.9984, 0.9989, 0.9992, 0.9994, 0.9996, 0.9997, 0.9998, 0.9999, 0.9999, 1, 1);
+}
+
+/* Band Rise on all curved section bands */
+[data-8b-live] .m-band,
+[data-8b-live] .m-band-2,
+[data-8b-live] .m-band-3,
+[data-8b-live] .m-band-4 {
+  --motion-band-side: 4%;
+  animation-name: motion-band-rise;
+  animation-timeline: view(block);
+  animation-range: cover 0% cover 75vh;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@media (max-width: 47.99rem) {
+  [data-8b-live] .m-band,
+  [data-8b-live] .m-band-2,
+  [data-8b-live] .m-band-3,
+  [data-8b-live] .m-band-4 {
+    --motion-band-side: 2.5%;
+  }
+}
+@keyframes motion-band-rise {
+  0% { clip-path: inset(0% var(--motion-band-side) 0% var(--motion-band-side) round round(calc(var(--radius-1) * 2.6), 1px) round(calc(var(--radius-1) * 2.6), 1px) 0px 0px); }
+  100% { clip-path: inset(0% 0% 0% 0% round var(--radius-1) var(--radius-1) 0px 0px); }
+}
+
+/* Scene: Hero */
+[data-8b-live] #hero { view-timeline: --hero-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #hero .hero__media,
+[data-8b-live] #hero .hero__copy,
+[data-8b-live] #hero .hero__talk {
+  animation-timeline: --hero-t1;
+  animation-range: cover calc(100% - 100vh) cover calc(100% - 20vh);
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  transform: none;
+}
+[data-8b-live] #hero .hero__media { animation-name: hero-div-hero-media-scale; }
+@keyframes hero-div-hero-media-scale { 0% { scale: 1; } 100% { scale: 1.1; } }
+@keyframes hero-div-hero-copy-translate-d { 0% { translate: 0px 0px; } 100% { translate: 0px -26%; } }
+@keyframes hero-div-hero-copy-translate-m { 0% { translate: 0px 0px; } 100% { translate: 0px -16%; } }
+@keyframes hero-div-hero-talk-translate-d { 0% { translate: 0px 0px; } 100% { translate: 0px -14%; } }
+@keyframes hero-div-hero-talk-translate-m { 0% { translate: 0px 0px; } 100% { translate: 0px -10%; } }
+@media (min-width: 48rem) {
+  [data-8b-live] #hero .hero__media { transform-origin: 100% 30%; }
+  [data-8b-live] #hero .hero__copy { animation-name: hero-div-hero-copy-translate-d; }
+  [data-8b-live] #hero .hero__talk { animation-name: hero-div-hero-talk-translate-d; }
+}
+@media (max-width: 47.99rem) {
+  [data-8b-live] #hero .hero__media { transform-origin: 62% 30%; }
+  [data-8b-live] #hero .hero__copy { animation-name: hero-div-hero-copy-translate-m; }
+  [data-8b-live] #hero .hero__talk { animation-name: hero-div-hero-talk-translate-m; }
+}
+
+/* Scene: Listen */
+[data-8b-live] #listen { view-timeline: --listen-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #listen .listen__hold {
+  height: 220vh;
+  view-timeline: --listen-hold block;
+  view-timeline-inset: 0;
+  animation-name: listen-p;
+  animation-timeline: --listen-hold;
+  animation-range: cover 100vh cover calc(100% - 100vh);
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+[data-8b-live] #listen .listen__stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 100vh;
+  padding-block: 5.5rem 2rem;
+}
+@keyframes listen-p { 0% { --listen-p: 0; } 100% { --listen-p: 1; } }
+[data-8b-live] #listen #listen-title {
+  animation-timeline: --listen-t1;
+  animation-range: cover 0% cover 80vh;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes listen-listen-title-translate-d { 0% { translate: 0px 22vh; } 100% { translate: 0px 0px; } }
+@keyframes listen-listen-title-translate-m { 0% { translate: 22vw 0px; } 100% { translate: 0px 0px; } }
+[data-8b-live] #listen .listen__panel--voice,
+[data-8b-live] #listen .listen__panel--read {
+  animation-timeline: --listen-hold;
+  animation-range: cover 0% cover 100vh;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+[data-8b-live] #listen .listen__panel--voice { --listen-join: -8vw; }
+[data-8b-live] #listen .listen__panel--read { --listen-join: 8vw; }
+@keyframes listen-join { 0% { translate: var(--listen-join) 0px; } 100% { translate: 0px 0px; } }
+[data-8b-live] #listen .listen__rows > div {
+  animation-name: listen-row-cross;
+  animation-timeline: --listen-hold;
+  animation-timing-function: var(--ease-expo-out);
+  animation-fill-mode: both;
+  animation-range: cover calc(100vh + (100% - 200vh) * 0.25 * var(--i, 0)) cover calc(100vh + (100% - 200vh) * (0.25 * var(--i, 0) + 0.5));
+}
+@keyframes listen-row-cross {
+  0% { opacity: 0.2; translate: -36px 14px; scale: 0.96; }
+  100% { opacity: 1; translate: 0px 0px; scale: 1; }
+}
+[data-8b-live] #listen .listen__wave > i {
+  scale: 1 calc(1 - sin(var(--listen-p) * pi) * 0.7 * (1 - max(sin(var(--listen-k, 0) * 0.45 + var(--listen-p) * 18), -1 * sin(var(--listen-k, 0) * 0.45 + var(--listen-p) * 18))));
+}
+@media (min-width: 48rem) {
+  [data-8b-live] #listen #listen-title { animation-name: listen-listen-title-translate-d; }
+  [data-8b-live] #listen .listen__panel--voice,
+  [data-8b-live] #listen .listen__panel--read { animation-name: listen-join; }
+}
+@media (max-width: 47.99rem) {
+  [data-8b-live] #listen #listen-title { animation-name: listen-listen-title-translate-m; }
+  [data-8b-live] #listen .listen__panel--voice,
+  [data-8b-live] #listen .listen__panel--read { animation-name: listen-join; }
+  [data-8b-live] #listen .listen__panel--voice { --listen-join: -6vw; }
+  [data-8b-live] #listen .listen__panel--read { --listen-join: 6vw; }
+}
+
+/* Scene: Calls */
+[data-8b-live] #calls {
+  timeline-scope: --calls-list;
+  view-timeline: --calls-t1 block;
+  view-timeline-inset: 0;
+  --calls-line: 58vh;
+}
+[data-8b-live] #calls .calls__list { view-timeline: --calls-list block; view-timeline-inset: 0; }
+[data-8b-live] #calls .calls__list > li {
+  animation-name: calls-item-in, calls-item-out, calls-item-lit;
+  animation-timeline: --calls-list;
+  animation-timing-function: linear;
+  animation-fill-mode: both, forwards, forwards;
+  animation-range:
+    cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px) * (var(--i, 0) - 0.1) / 5.2) cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px) * (var(--i, 0) + 0.15) / 5.2),
+    cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px) * (var(--i, 0) + 0.9) / 5.2) cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px) * (var(--i, 0) + 1.15) / 5.2),
+    cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px) * 4.9 / 5.2) cover calc(100vh - var(--calls-line) + var(--calls-top, 0px) + var(--calls-span, 0px));
+}
+[data-8b-live] #calls .calls__list > li:first-child { animation-name: none, calls-item-out, calls-item-lit; }
+[data-8b-live] #calls .calls__list > li:last-child { animation-name: calls-item-in, none, none; }
+@keyframes calls-item-in { 0% { opacity: 0.32; } 100% { opacity: 1; } }
+@keyframes calls-item-out { 0% { opacity: 1; } 100% { opacity: 0.32; } }
+@keyframes calls-item-lit { 0% { opacity: 0.32; } 100% { opacity: 1; } }
+[data-8b-live] #calls .calls__device {
+  --calls-rise: -12vh;
+  animation-name: calls-device-exit;
+  animation-timeline: --calls-t1;
+  animation-range: cover calc(100% - 100vh) cover calc(100% - 30vh);
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+@keyframes calls-device-exit {
+  0% { translate: 0px 0px; rotate: 0deg; scale: 1; }
+  100% { translate: 0px var(--calls-rise); rotate: -7deg; scale: 0.8; }
+}
+@media (max-width: 47.99rem) {
+  [data-8b-live] #calls { --calls-line: 52vh; }
+  [data-8b-live] #calls .calls__device { --calls-rise: -8vh; }
+}
+
+/* Scene: Setup (3-Step Process Sticky Stacking Cards) */
+@media (prefers-reduced-motion: no-preference) {
+  [data-8b-live] #setup .setup__card {
+    position: sticky;
+    top: calc(var(--page-nav-h, 5.5rem) + var(--setup-i, 0) * 1.25rem);
+  }
+  @media (max-width: 47.99rem) {
+    [data-8b-live] #setup .setup__card {
+      top: calc(var(--page-nav-h, 5.25rem) + var(--setup-i, 0) * 0.75rem);
+    }
+  }
+}
+[data-8b-live] #setup .setup__steps { view-timeline: --setup-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #setup .setup__steps > li:not(:last-child) {
+  animation-name: setup-li-setup-card-scale, setup-li-setup-card-filter;
+  animation-timeline: --setup-t1;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+  transform: none;
+  animation-range: cover var(--setup-from, 0px) cover calc(100vh + var(--setup-to, 0px));
+}
+@keyframes setup-li-setup-card-scale { 0% { scale: 1; } 100% { scale: 0.92; } }
+@keyframes setup-li-setup-card-filter { 0% { filter: brightness(1); } 100% { filter: brightness(0.68); } }
+
+/* Scene: Voices (WhyChooseMe Staggered Columns) */
+@keyframes voices-ul-voices-col-translate { 0% { translate: 0px 14vh; } 100% { translate: 0px 0px; } }
+@keyframes voices-ul-voices-col-translate-2 { 0% { translate: 0px 36vh; } 100% { translate: 0px 0px; } }
+@keyframes voices-li-m-card-translate { 0% { translate: -28px 6vh; } 100% { translate: 0px 0px; } }
+@keyframes voices-li-m-card-translate-2 { 0% { translate: 28px 16vh; } 100% { translate: 0px 0px; } }
+@media (min-width: 48rem) {
+  [data-8b-live] #voices .voices__cols { view-timeline: --voices-t1 block; view-timeline-inset: 0; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(-n+2) {
+    animation-timeline: --voices-t1;
+    animation-range: cover 0% cover 82vh;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    transform: none;
+  }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(1) { animation-name: voices-ul-voices-col-translate; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(2) { animation-name: voices-ul-voices-col-translate-2; }
+}
+@media (max-width: 47.99rem) {
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(1) > li {
+    view-timeline: --voices-item block;
+    view-timeline-inset: 0;
+    animation-timeline: --voices-item;
+    animation-range: cover 0% cover 42vh;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    transform: none;
+  }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(1) > li:nth-of-type(2n+1) { animation-name: voices-li-m-card-translate; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(1) > li:nth-of-type(2n+2) { animation-name: voices-li-m-card-translate-2; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(2) > li {
+    view-timeline: --voices-item-2 block;
+    view-timeline-inset: 0;
+    animation-timeline: --voices-item-2;
+    animation-range: cover 0% cover 42vh;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    transform: none;
+  }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(2) > li:nth-of-type(2n+1) { animation-name: voices-li-m-card-translate; }
+  [data-8b-live] #voices .voices__cols > ul:nth-of-type(2) > li:nth-of-type(2n+2) { animation-name: voices-li-m-card-translate-2; }
+}
+
+/* Scene: Start (Closing CTA Window Uncrop) */
+[data-8b-live] #start .start__window { view-timeline: --start-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #start .start__window,
+[data-8b-live] #start .start__window > img {
+  animation-timeline: --start-t1;
+  animation-range: cover 8vh cover 90vh;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+[data-8b-live] #start .start__window > img { animation-name: start-div-start-window-img-scale; transform: none; }
+@keyframes start-div-start-window-clippath-d {
+  0% { clip-path: inset(15% 31% round 84px); }
+  99.998% { clip-path: inset(0.003% 0.0062% round 28.0112px); }
+  100% { clip-path: inset(0% round 28px); }
+}
+@keyframes start-div-start-window-clippath-m {
+  0% { clip-path: inset(22% 12% round 84px); }
+  99.998% { clip-path: inset(0.0044% 0.0024% round 28.0112px); }
+  100% { clip-path: inset(0% round 28px); }
+}
+@keyframes start-div-start-window-img-scale { 0% { scale: 1.32; } 100% { scale: 1; } }
+@media (min-width: 48rem) {
+  [data-8b-live] #start .start__window { animation-name: start-div-start-window-clippath-d; }
+}
+@media (max-width: 47.99rem) {
+  [data-8b-live] #start .start__window { animation-name: start-div-start-window-clippath-m; }
+}
+
+/* Scene: Footer */
+[data-8b-live] #footer .footer__brand { view-timeline: --footer-t1 block; view-timeline-inset: 0; }
+[data-8b-live] #footer .footer__word,
+[data-8b-live] #footer .footer__logo-a,
+[data-8b-live] #footer .footer__logo-b {
+  animation-timeline: --footer-t1;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+[data-8b-live] #footer .footer__word {
+  animation-name: footer-p-footer-word-translate;
+  animation-range: cover 0% cover calc(76.9231% - 76.9231vh);
+  transform: none;
+}
+[data-8b-live] #footer .footer__logo-a,
+[data-8b-live] #footer .footer__logo-b {
+  animation-name: footer-path-footer-logo-a-strokedashoffset, footer-path-footer-logo-a-strokedasharray;
+}
+[data-8b-live] #footer .footer__logo-a { animation-range: cover 0% cover calc(76.9231% - 76.9231vh); }
+[data-8b-live] #footer .footer__logo-b { animation-range: cover calc(23.0769% - 23.0769vh) cover calc(100% - 100vh); }
+@keyframes footer-p-footer-word-translate { 0% { translate: 0px 70%; } 100% { translate: 0px 0px; } }
+@keyframes footer-path-footer-logo-a-strokedashoffset {
+  0% { stroke-dashoffset: 1px; }
+  99.998% { stroke-dashoffset: 0.0002px; }
+  100% { stroke-dashoffset: 0px; }
+}
+@keyframes footer-path-footer-logo-a-strokedasharray {
+  0% { stroke-dasharray: 1px; }
+  100% { stroke-dasharray: 1px; }
+}

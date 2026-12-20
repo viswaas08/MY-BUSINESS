@@ -110,3 +110,110 @@
 .animate-pulse-subtle {
   animation: pulse-subtle 4s infinite ease-in-out;
 }
+
+/* ==========================================================================
+   Fluid Motion System (Shared across Agency & All 8 Demo Sites)
+   ========================================================================== */
+:root {
+  --ease-expo-out: linear(0, 0.1587, 0.2915, 0.403, 0.4969, 0.576, 0.6429, 0.6996, 0.7476, 0.7883, 0.8229, 0.8523, 0.8772, 0.8983, 0.9162, 0.9312, 0.9438, 0.9544, 0.9632, 0.9705, 0.9766, 0.9815, 0.9855, 0.9887, 0.9913, 0.9933, 0.9949, 0.9962, 0.9971, 0.9979, 0.9984, 0.9989, 0.9992, 0.9994, 0.9996, 0.9997, 0.9998, 0.9999, 0.9999, 1, 1);
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@keyframes demo-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes demo-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: demo-fade-up 0.45s var(--ease-fluid) both;
+}
+
+.animate-scaleIn {
+  animation: demo-scale-in 0.35s var(--ease-fluid) both;
+}
+
+/* Scroll-triggered fluid reveal */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(24px) scale(0.985);
+  transition:
+    opacity 0.75s var(--ease-fluid),
+    transform 0.85s var(--ease-fluid);
+  transition-delay: calc(var(--reveal-i, 0) * 65ms);
+  will-change: opacity, transform;
+}
+
+[data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Fluid card & image micro-interactions */
+.demo-card-fluid {
+  transition:
+    transform 0.45s var(--ease-fluid),
+    box-shadow 0.45s var(--ease-fluid),
+    border-color 0.35s ease,
+    background-color 0.35s ease;
+}
+
+@media (hover: hover) {
+  .demo-card-fluid:hover {
+    transform: translateY(-5px);
+  }
+}
+
+.demo-img-zoom {
+  transition: transform 0.75s var(--ease-fluid);
+}
+
+.group:hover .demo-img-zoom {
+  transform: scale(1.06);
+}
+
+/* Fluid interactive pill/tab transitions */
+.demo-pill-fluid {
+  transition:
+    background-color 0.3s var(--ease-snappy),
+    color 0.3s var(--ease-snappy),
+    border-color 0.3s var(--ease-snappy),
+    transform 0.25s var(--ease-snappy),
+    box-shadow 0.3s var(--ease-snappy);
+}
+
+.demo-pill-fluid:active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .animate-fadeIn,
+  .animate-scaleIn,
+  .demo-card-fluid,
+  .demo-img-zoom {
+    animation: none !important;
+    transition: none !important;
+  }
+}

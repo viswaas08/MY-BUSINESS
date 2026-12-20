@@ -16,10 +16,14 @@ import { DemoFloatingCTA } from '../../components/DemoFloatingCTA';
 import { getWhatsAppUrl } from '../../config/siteConfig';
 import { BrandCustomizerBar } from '../../components/BrandCustomizerBar';
 import { useBrandCustomizer } from '../../context/BrandCustomizerContext';
+import { useReveal } from '../../utils/useReveal';
+import { DemoPageSwitch } from '../../components/DemoPageSwitch';
 
 export const ClinicDemo: React.FC = () => {
   const { getBrandName } = useBrandCustomizer();
   const brandName = getBrandName('CarePoint Clinic');
+  const [pageView, setPageView] = useState<'landing' | 'order'>('landing');
+  useReveal([pageView]);
   const [aptForm, setAptForm] = useState({
     patientName: '',
     phone: '',
@@ -82,6 +86,7 @@ export const ClinicDemo: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setBooked(true);
+    handleWhatsAppBooking();
   };
 
   const handleWhatsAppBooking = () => {
@@ -117,15 +122,27 @@ export const ClinicDemo: React.FC = () => {
             <a href="#location" className="hover:text-teal-600 transition">Contact & Timings</a>
           </nav>
 
-          <a
-            href="#appointment"
-            className="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold transition shadow-sm"
+          <button
+            type="button"
+            onClick={() => { setPageView('order'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            className="demo-pill-fluid px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-bold shadow-sm cursor-pointer"
           >
             Book Appointment
-          </a>
+          </button>
         </div>
       </header>
 
+      <DemoPageSwitch
+        pageView={pageView}
+        onChange={setPageView}
+        orderLabel="Doctors & Book"
+        brandName={brandName}
+        accentClass="bg-teal-600 text-white"
+        dark={false}
+      />
+
+      {pageView === 'landing' && (
+      <>
       {/* Hero */}
       <section className="relative py-16 sm:py-24 overflow-hidden bg-gradient-to-b from-teal-50/70 to-[#f7fafc]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -194,8 +211,8 @@ export const ClinicDemo: React.FC = () => {
       </section>
 
       {/* Departments */}
-      <section id="departments" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto space-y-2 mb-12">
+      <section id="departments" className="scroll-mt-24 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto space-y-2 mb-12" data-reveal>
           <span className="text-xs uppercase font-bold text-teal-600 tracking-widest">
             Clinical Services
           </span>
@@ -209,7 +226,7 @@ export const ClinicDemo: React.FC = () => {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           {departments.map((dept, idx) => (
-            <div key={idx} className="p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3 hover:border-teal-400 transition">
+            <div key={idx} data-reveal style={{ '--reveal-i': idx } as React.CSSProperties} className="demo-card-fluid p-6 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-3 hover:border-teal-400">
               <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center font-bold">
                 <Stethoscope className="w-5 h-5" />
               </div>
@@ -219,11 +236,15 @@ export const ClinicDemo: React.FC = () => {
           ))}
         </div>
       </section>
+      </>
+      )}
 
       {/* Visiting Doctors Roster */}
-      <section id="doctors" className="py-16 bg-white border-y border-slate-200">
+      {pageView === 'order' && (
+      <>
+      <section id="doctors" className="scroll-mt-24 py-16 bg-white border-y border-slate-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2 mb-12">
+          <div className="text-center max-w-2xl mx-auto space-y-2 mb-12" data-reveal>
             <span className="text-xs uppercase font-bold text-teal-600 tracking-widest">
               Qualified Specialists
             </span>
@@ -237,10 +258,10 @@ export const ClinicDemo: React.FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {doctors.map((doc, idx) => (
-              <div key={idx} className="rounded-2xl bg-[#f7fafc] border border-slate-200 overflow-hidden flex flex-col justify-between hover:shadow-md transition">
+              <div key={idx} data-reveal style={{ '--reveal-i': idx } as React.CSSProperties} className="group demo-card-fluid rounded-2xl bg-[#f7fafc] border border-slate-200 overflow-hidden flex flex-col justify-between hover:shadow-xl">
                 <div>
                   <div className="h-52 overflow-hidden bg-slate-200">
-                    <img src={doc.image} alt={doc.name} className="w-full h-full object-cover" />
+                    <img src={doc.image} alt={doc.name} className="w-full h-full object-cover demo-img-zoom" />
                   </div>
                   <div className="p-5 space-y-2">
                     <span className="text-[10px] text-teal-700 font-bold uppercase tracking-wider">{doc.experience}</span>
@@ -274,7 +295,7 @@ export const ClinicDemo: React.FC = () => {
       </section>
 
       {/* Appointment Request Form */}
-      <section id="appointment" className="py-16 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section id="appointment" className="scroll-mt-24 py-16 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 space-y-5 shadow-sm">
           <div className="space-y-1">
             <span className="text-xs uppercase font-bold text-teal-600 tracking-wider">
@@ -388,6 +409,8 @@ export const ClinicDemo: React.FC = () => {
           )}
         </div>
       </section>
+      </>
+      )}
 
       <DemoFloatingCTA
         businessName={brandName}

@@ -24,12 +24,16 @@ import { DemoConfigStore, BusinessDemoStore, MenuItemConfig } from '../../servic
 import { FoodOrderingModal, CartItem } from '../../components/ordering/FoodOrderingModal';
 import { BrandCustomizerBar } from '../../components/BrandCustomizerBar';
 import { useBrandCustomizer } from '../../context/BrandCustomizerContext';
+import { useReveal } from '../../utils/useReveal';
+import { DemoPageSwitch } from '../../components/DemoPageSwitch';
 
 export const RestaurantDemo: React.FC = () => {
   const { getBrandName } = useBrandCustomizer();
   const [store, setStore] = useState<BusinessDemoStore>(DemoConfigStore.getStore('restaurant'));
   const currentBrandName = getBrandName(store.business.name);
+  const [pageView, setPageView] = useState<'landing' | 'order'>('landing');
   const [activeCategory, setActiveCategory] = useState<string>('All');
+  useReveal([activeCategory, pageView]);
   
   // Cart state
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -168,6 +172,17 @@ export const RestaurantDemo: React.FC = () => {
         </div>
       </header>
 
+      <DemoPageSwitch
+        pageView={pageView}
+        onChange={setPageView}
+        orderLabel="Menu, Cart & Reserve"
+        brandName={currentBrandName}
+        accentClass="bg-amber-500 text-stone-950"
+        dark
+      />
+
+      {pageView === 'landing' && (
+      <>
       {/* Hero Section */}
       <section className="relative py-20 lg:py-28 overflow-hidden bg-gradient-to-b from-stone-900 via-stone-950 to-stone-950">
         <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#f59e0b_1px,transparent_1px)] [background-size:16px_16px]" />
@@ -313,11 +328,15 @@ export const RestaurantDemo: React.FC = () => {
           </div>
         </div>
       </section>
+      </>
+      )}
 
       {/* Full Categorized Menu Section */}
-      <section id="menu" className="py-16 sm:py-20">
+      {pageView === 'order' && (
+      <>
+      <section id="menu" className="scroll-mt-24 py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto space-y-3 mb-10">
+          <div className="text-center max-w-2xl mx-auto space-y-3 mb-10" data-reveal>
             <span className="text-xs uppercase font-bold tracking-widest text-amber-400">
               Handcrafted Culinary Specialties
             </span>
@@ -334,7 +353,7 @@ export const RestaurantDemo: React.FC = () => {
                 <button
                   key={cat}
                   onClick={() => setActiveCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
+                  className={`demo-pill-fluid px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
                     activeCategory === cat
                       ? 'bg-amber-500 text-stone-950 shadow-md shadow-amber-500/20'
                       : 'bg-stone-900 text-stone-300 hover:bg-stone-800'
@@ -348,19 +367,21 @@ export const RestaurantDemo: React.FC = () => {
 
           {/* Menu Items Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredItems.map((item) => {
+            {filteredItems.map((item, idx) => {
               const inCart = cart.find(c => c.id === item.id);
               return (
                 <div
                   key={item.id}
-                  className={`rounded-2xl bg-stone-900/80 border p-4 flex gap-4 transition group ${
+                  data-reveal
+                  style={{ '--reveal-i': idx % 3 } as React.CSSProperties}
+                  className={`demo-card-fluid rounded-2xl bg-stone-900/80 border p-4 flex gap-4 group ${
                     item.isAvailable
                       ? 'border-stone-800 hover:border-amber-500/40 hover:bg-stone-900'
                       : 'border-stone-800/40 opacity-60'
                   }`}
                 >
                   <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0">
-                    <img src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition" />
+                    <img src={item.image} alt={item.name} className="w-full h-full object-cover demo-img-zoom" />
                     <span className={`absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded text-[8px] font-bold ${item.isVeg ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}`}>
                       {item.isVeg ? 'VEG' : 'NON-VEG'}
                     </span>
@@ -602,6 +623,8 @@ export const RestaurantDemo: React.FC = () => {
           </div>
         </div>
       </section>
+      </>
+      )}
 
       {/* Floating Bottom Cart Bar (if items in cart) */}
       {totalCartCount > 0 && (

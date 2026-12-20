@@ -18,9 +18,7 @@ export const Home: React.FC = () => {
       <CallsSection />
       <PricingSection />
       <ProcessSection />
-      <div className="hidden md:block bg-[#faf5f0] text-[#1b1411]">
-        <DemosSection />
-      </div>
+      <DemosSection />
       <WhyChooseMe />
       <FAQSection />
       <StartSection />

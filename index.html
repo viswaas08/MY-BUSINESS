@@ -5,6 +5,11 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#07090e" />
+    <script>
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches && CSS.supports('animation-timeline: view()')) {
+        document.documentElement.setAttribute('data-8b-live', '');
+      }
+    </script>
 
     <!-- Primary Meta Tags -->
     <title>Viswaa Web — Websites for Restaurants, Cafes & Local Businesses</title>

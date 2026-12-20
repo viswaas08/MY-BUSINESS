@@ -1,14 +1,13 @@
 import React, { useState } from 'react';
-import { 
-  Sparkles, 
-  RotateCcw, 
-  ChevronUp, 
-  ChevronDown, 
-  Check, 
-  Store, 
-  Tag, 
-  Wand2, 
-  X 
+import {
+  Sparkles,
+  RotateCcw,
+  ChevronUp,
+  ChevronDown,
+  Store,
+  Tag,
+  Wand2,
+  X
 } from 'lucide-react';
 import { useBrandCustomizer } from '../context/BrandCustomizerContext';
 
@@ -41,21 +40,20 @@ export const BrandCustomizerBar: React.FC<BrandCustomizerBarProps> = ({
   const effectiveName = getBrandName(defaultBrandName);
   const isCustomized = !!customBrandName.trim();
 
-  // If minimized on mobile, show a compact floating pill
   if (minimized) {
     return (
-      <aside aria-label="Brand Customizer" className="sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-sky-500/30 text-white px-3 py-1.5 shadow-md flex items-center justify-between text-xs">
+      <aside aria-label="Brand Customizer" className="sticky top-0 z-40 bg-[#1b1411]/95 backdrop-blur-md border-b border-[#faf5f0]/10 text-[#faf5f0] px-3 sm:px-6 py-2 shadow-md flex items-center justify-between text-xs transition-all duration-300">
         <div className="flex items-center gap-2 truncate">
-          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-          <span className="text-slate-400 text-[11px]">Brand:</span>
-          <span className="font-bold text-sky-400 truncate max-w-[160px] sm:max-w-none">{effectiveName}</span>
+          <span className="w-2 h-2 rounded-full bg-[#33cc7a] animate-pulse shrink-0" />
+          <span className="text-[#b8aba3] text-[11px]">Live Brand:</span>
+          <span className="font-bold text-[#33cc7a] truncate max-w-[160px] sm:max-w-none">{effectiveName}</span>
         </div>
         <button
           onClick={() => setMinimized(false)}
-          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-600/80 hover:bg-sky-600 text-white text-[11px] font-semibold transition cursor-pointer shrink-0"
+          className="demo-pill-fluid inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#33cc7a] text-[#1b1411] text-[11px] font-bold cursor-pointer shrink-0 hover:brightness-105"
         >
           <Wand2 className="w-3 h-3" />
-          <span>Change Name</span>
+          <span>Customize</span>
           <ChevronDown className="w-3 h-3" />
         </button>
       </aside>
@@ -63,35 +61,34 @@ export const BrandCustomizerBar: React.FC<BrandCustomizerBarProps> = ({
   }
 
   return (
-    <aside aria-label="Live Demo Customizer" className="sticky top-0 z-40 bg-gradient-to-r from-slate-950 via-slate-900 to-indigo-950 text-white border-b border-sky-500/40 shadow-xl transition-all">
+    <aside aria-label="Live Demo Customizer" className="sticky top-0 z-40 bg-[#1b1411]/95 backdrop-blur-md text-[#faf5f0] border-b border-[#faf5f0]/12 shadow-xl transition-all duration-300">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 sm:py-3 space-y-2">
         {/* Top Control Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-center justify-between sm:justify-start gap-2.5">
-            <div className="flex items-center gap-2">
-              <div className="w-7 h-7 rounded-lg bg-gradient-to-tr from-sky-500 to-blue-600 flex items-center justify-center text-white shrink-0 shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <div className="w-7 h-7 rounded-full bg-[#33cc7a] flex items-center justify-center text-[#1b1411] shrink-0 shadow-sm">
                 <Sparkles className="w-3.5 h-3.5" />
               </div>
               <div>
-                <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
-                  <span>Live Demo Customizer</span>
+                <span className="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-[#33cc7a] flex items-center gap-1.5">
+                  <span>Live Brand Preview</span>
                   {isCustomized && (
-                    <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                    <span className="text-[9px] px-2 py-0.5 rounded-full bg-[#33cc7a]/20 text-[#33cc7a] border border-[#33cc7a]/35">
                       Active
                     </span>
                   )}
                 </span>
-                <span className="text-[10px] text-slate-400 hidden xs:block">
-                  Type your brand name below to see this demo transform instantly!
+                <span className="text-[10px] text-[#b8aba3] hidden xs:block">
+                  Type your business name below to preview this demo with your brand.
                 </span>
               </div>
             </div>
 
-            {/* Mobile Minimize Toggle */}
             <button
               onClick={() => setMinimized(true)}
-              className="sm:hidden p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
-              title="Minimize customizer to save mobile screen space"
+              className="sm:hidden p-1.5 rounded-full text-[#b8aba3] hover:text-[#faf5f0] hover:bg-white/10 transition cursor-pointer"
+              title="Minimize customizer"
             >
               <ChevronUp className="w-4 h-4" />
             </button>
@@ -105,13 +102,13 @@ export const BrandCustomizerBar: React.FC<BrandCustomizerBarProps> = ({
                 value={customBrandName}
                 onChange={(e) => setCustomBrandName(e.target.value)}
                 placeholder={`e.g. ${presets[0]}...`}
-                className="w-full px-3 py-1.5 sm:py-2 pl-8 rounded-xl bg-slate-950 border border-sky-500/40 focus:border-sky-400 text-white placeholder-slate-500 text-xs sm:text-sm focus:outline-none shadow-inner"
+                className="w-full px-3 py-1.5 sm:py-2 pl-8 rounded-full bg-[#2e241f] border border-[#faf5f0]/15 focus:border-[#33cc7a] text-[#faf5f0] placeholder-[#b8aba3]/60 text-xs sm:text-sm focus:outline-none transition-colors"
               />
-              <Store className="w-3.5 h-3.5 text-sky-400 absolute left-2.5 top-2.5 sm:top-3" />
+              <Store className="w-3.5 h-3.5 text-[#33cc7a] absolute left-3 top-2.5 sm:top-2.5" />
               {isCustomized && (
                 <button
                   onClick={resetCustomBrandName}
-                  className="absolute right-2.5 top-2 sm:top-2.5 text-slate-400 hover:text-white"
+                  className="absolute right-2.5 top-2 sm:top-2.5 text-[#b8aba3] hover:text-[#faf5f0] cursor-pointer"
                   title="Clear custom name"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -122,7 +119,7 @@ export const BrandCustomizerBar: React.FC<BrandCustomizerBarProps> = ({
             {isCustomized && (
               <button
                 onClick={resetCustomBrandName}
-                className="px-2.5 py-1.5 sm:py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-semibold flex items-center gap-1 border border-slate-700 transition shrink-0 cursor-pointer"
+                className="demo-pill-fluid px-3 py-1.5 sm:py-2 rounded-full bg-[#2e241f] hover:bg-white/15 text-[#faf5f0] text-xs font-semibold flex items-center gap-1 border border-[#faf5f0]/15 shrink-0 cursor-pointer"
                 title="Restore default demo brand name"
               >
                 <RotateCcw className="w-3 h-3" />
@@ -132,7 +129,7 @@ export const BrandCustomizerBar: React.FC<BrandCustomizerBarProps> = ({
 
             <button
               onClick={() => setMinimized(true)}
-              className="hidden sm:inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white text-xs transition cursor-pointer"
+              className="hidden sm:inline-flex items-center gap-1 px-3 py-2 rounded-full bg-[#2e241f] hover:bg-white/15 text-[#b8aba3] hover:text-[#faf5f0] text-xs transition cursor-pointer"
               title="Minimize customizer bar"
             >
               <ChevronUp className="w-3.5 h-3.5" />
@@ -143,8 +140,8 @@ export const BrandCustomizerBar: React.FC<BrandCustomizerBarProps> = ({
 
         {/* Quick Industry Suggestion Chips */}
         <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-0.5 pb-0.5">
-          <span className="text-[10px] uppercase font-bold text-slate-400 whitespace-nowrap shrink-0 flex items-center gap-1 mr-1">
-            <Tag className="w-3 h-3 text-sky-400" />
+          <span className="text-[10px] uppercase font-bold text-[#b8aba3] whitespace-nowrap shrink-0 flex items-center gap-1 mr-1">
+            <Tag className="w-3 h-3 text-[#33cc7a]" />
             <span>Try Quick Brand:</span>
           </span>
           {presets.map((preset) => {
@@ -153,10 +150,10 @@ export const BrandCustomizerBar: React.FC<BrandCustomizerBarProps> = ({
               <button
                 key={preset}
                 onClick={() => setCustomBrandName(preset)}
-                className={`px-2.5 py-1 rounded-lg text-[11px] font-medium whitespace-nowrap shrink-0 transition cursor-pointer border ${
+                className={`demo-pill-fluid px-3 py-1 rounded-full text-[11px] font-medium whitespace-nowrap shrink-0 cursor-pointer border ${
                   isSelected
-                    ? 'bg-sky-500 text-white border-sky-400 font-bold shadow-xs'
-                    : 'bg-slate-900 text-slate-300 border-slate-800 hover:bg-slate-800 hover:text-white'
+                    ? 'bg-[#33cc7a] text-[#1b1411] border-[#33cc7a] font-bold shadow-xs'
+                    : 'bg-[#2e241f] text-[#faf5f0]/80 border-[#faf5f0]/10 hover:bg-white/10 hover:text-[#faf5f0]'
                 }`}
               >
                 {preset}

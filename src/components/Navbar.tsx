@@ -52,13 +52,13 @@ export const Navbar: React.FC = () => {
   const handleHashNav = (e: React.MouseEvent, hash: string) => {
     e.preventDefault();
     setOpen(false);
+    const localTarget = document.querySelector(hash);
+    if (localTarget) {
+      localTarget.scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
     if (location.pathname !== '/') {
       navigate(`/${hash}`);
-    } else {
-      const el = document.querySelector(hash);
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
     }
   };
 

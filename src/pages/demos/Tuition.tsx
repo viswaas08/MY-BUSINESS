@@ -16,10 +16,14 @@ import { DemoFloatingCTA } from '../../components/DemoFloatingCTA';
 import { getWhatsAppUrl } from '../../config/siteConfig';
 import { BrandCustomizerBar } from '../../components/BrandCustomizerBar';
 import { useBrandCustomizer } from '../../context/BrandCustomizerContext';
+import { useReveal } from '../../utils/useReveal';
+import { DemoPageSwitch } from '../../components/DemoPageSwitch';
 
 export const TuitionDemo: React.FC = () => {
   const { getBrandName } = useBrandCustomizer();
   const brandName = getBrandName('BrightPath Academy');
+  const [pageView, setPageView] = useState<'landing' | 'order'>('landing');
+  useReveal([pageView]);
   const [enquiryForm, setEnquiryForm] = useState({
     parentName: '',
     studentName: '',
@@ -62,6 +66,7 @@ export const TuitionDemo: React.FC = () => {
   const handleEnquirySubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setEnquirySent(true);
+    handleWhatsAppEnquiry();
   };
 
   const handleWhatsAppEnquiry = () => {
@@ -97,15 +102,27 @@ export const TuitionDemo: React.FC = () => {
             <a href="#enquire" className="hover:text-blue-400 transition">Free Demo Class</a>
           </nav>
 
-          <a
-            href="#enquire"
-            className="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-md shadow-blue-600/20"
+          <button
+            type="button"
+            onClick={() => { setPageView('order'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            className="demo-pill-fluid px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold shadow-md shadow-blue-600/20 cursor-pointer"
           >
             Enquire Now
-          </a>
+          </button>
         </div>
       </header>
 
+      <DemoPageSwitch
+        pageView={pageView}
+        onChange={setPageView}
+        orderLabel="Courses & Enquire"
+        brandName={brandName}
+        accentClass="bg-blue-600 text-white"
+        dark
+      />
+
+      {pageView === 'landing' && (
+      <>
       {/* Hero */}
       <section className="relative py-20 lg:py-28 overflow-hidden bg-gradient-to-b from-slate-950 via-slate-900 to-slate-900">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -171,10 +188,14 @@ export const TuitionDemo: React.FC = () => {
           </div>
         </div>
       </section>
+      </>
+      )}
 
       {/* Courses Section */}
-      <section id="courses" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto space-y-2 mb-12">
+      {pageView === 'order' && (
+      <>
+      <section id="courses" className="scroll-mt-24 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto space-y-2 mb-12" data-reveal>
           <span className="text-xs uppercase font-bold text-blue-400 tracking-widest">
             Structured Learning Programs
           </span>
@@ -190,7 +211,9 @@ export const TuitionDemo: React.FC = () => {
           {courses.map((c, idx) => (
             <div
               key={idx}
-              className={`p-6 sm:p-8 rounded-3xl flex flex-col justify-between transition-all ${
+              data-reveal
+              style={{ '--reveal-i': idx } as React.CSSProperties}
+              className={`demo-card-fluid p-6 sm:p-8 rounded-3xl flex flex-col justify-between ${
                 c.popular
                   ? 'bg-slate-800 border-2 border-blue-500 shadow-xl shadow-blue-500/10'
                   : 'bg-slate-800/60 border border-slate-700'
@@ -246,7 +269,7 @@ export const TuitionDemo: React.FC = () => {
       </section>
 
       {/* Free Demo Enquiry Form */}
-      <section id="enquire" className="py-16 bg-slate-950 border-y border-slate-800">
+      <section id="enquire" className="scroll-mt-24 py-16 bg-slate-950 border-y border-slate-800">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="rounded-3xl bg-slate-900 border border-slate-700 p-6 sm:p-8 space-y-5">
             <div className="space-y-1">
@@ -344,6 +367,8 @@ export const TuitionDemo: React.FC = () => {
           </div>
         </div>
       </section>
+      </>
+      )}
 
       <DemoFloatingCTA
         businessName={brandName}

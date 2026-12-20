@@ -16,10 +16,14 @@ import { DemoFloatingCTA } from '../../components/DemoFloatingCTA';
 import { getWhatsAppUrl } from '../../config/siteConfig';
 import { BrandCustomizerBar } from '../../components/BrandCustomizerBar';
 import { useBrandCustomizer } from '../../context/BrandCustomizerContext';
+import { useReveal } from '../../utils/useReveal';
+import { DemoPageSwitch } from '../../components/DemoPageSwitch';
 
 export const GymDemo: React.FC = () => {
   const { getBrandName } = useBrandCustomizer();
   const brandName = getBrandName('Forge Fitness');
+  const [pageView, setPageView] = useState<'landing' | 'order'>('landing');
+  useReveal([pageView]);
   const [trialForm, setTrialForm] = useState({
     name: '',
     phone: '',
@@ -75,6 +79,8 @@ export const GymDemo: React.FC = () => {
   const handleTrialSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setPassClaimed(true);
+    const msg = `Hi ${brandName}, I'd like to claim my Free 1-Day Trial Pass:\n- Name: ${trialForm.name}\n- Phone: ${trialForm.phone}\n- Goal: ${trialForm.goal}\n- Preferred Slot: ${trialForm.preferredSlot}`;
+    window.open(getWhatsAppUrl(msg), '_blank');
   };
 
   const handleWhatsAppPlan = (planName: string, price: string) => {
@@ -111,15 +117,27 @@ export const GymDemo: React.FC = () => {
             <a href="#location" className="hover:text-[#84cc16] transition">Location</a>
           </nav>
 
-          <a
-            href="#trial"
-            className="px-4 py-2 rounded-xl bg-[#84cc16] hover:bg-[#99e620] text-[#0d0f11] text-xs font-black uppercase tracking-wider transition shadow-md shadow-[#84cc16]/20"
+          <button
+            type="button"
+            onClick={() => { setPageView('order'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+            className="demo-pill-fluid px-4 py-2 rounded-xl bg-[#84cc16] hover:bg-[#99e620] text-[#0d0f11] text-xs font-black uppercase tracking-wider shadow-md shadow-[#84cc16]/20 cursor-pointer"
           >
             Claim Free Trial
-          </a>
+          </button>
         </div>
       </header>
 
+      <DemoPageSwitch
+        pageView={pageView}
+        onChange={setPageView}
+        orderLabel="Plans & Free Trial"
+        brandName={brandName}
+        accentClass="bg-[#84cc16] text-[#0d0f11]"
+        dark
+      />
+
+      {pageView === 'landing' && (
+      <>
       {/* Hero */}
       <section className="relative py-20 lg:py-28 overflow-hidden bg-gradient-to-b from-[#161a1e] to-[#0d0f11]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -191,10 +209,14 @@ export const GymDemo: React.FC = () => {
           </div>
         </div>
       </section>
+      </>
+      )}
 
       {/* Membership Plans */}
-      <section id="plans" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-2xl mx-auto space-y-2 mb-12">
+      {pageView === 'order' && (
+      <>
+      <section id="plans" className="scroll-mt-24 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center max-w-2xl mx-auto space-y-2 mb-12" data-reveal>
           <span className="text-xs uppercase font-black text-[#84cc16] tracking-widest">
             Simple Transparent Memberships
           </span>
@@ -210,7 +232,9 @@ export const GymDemo: React.FC = () => {
           {plans.map((p, idx) => (
             <div
               key={idx}
-              className={`p-6 sm:p-8 rounded-3xl flex flex-col justify-between transition-all ${
+              data-reveal
+              style={{ '--reveal-i': idx } as React.CSSProperties}
+              className={`demo-card-fluid p-6 sm:p-8 rounded-3xl flex flex-col justify-between ${
                 p.popular
                   ? 'bg-[#181d22] border-2 border-[#84cc16] shadow-xl shadow-[#84cc16]/10'
                   : 'bg-[#13161a] border border-[#252a31]'
@@ -261,7 +285,7 @@ export const GymDemo: React.FC = () => {
       </section>
 
       {/* Free 1-Day Trial Form */}
-      <section id="trial" className="py-16 bg-[#13161a] border-y border-[#252a31]">
+      <section id="trial" className="scroll-mt-24 py-16 bg-[#13161a] border-y border-[#252a31]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="rounded-3xl bg-[#1a1e24] border border-[#2e343d] p-6 sm:p-8 space-y-5">
             <div className="space-y-1">
@@ -353,6 +377,8 @@ export const GymDemo: React.FC = () => {
           </div>
         </div>
       </section>
+      </>
+      )}
 
       <DemoFloatingCTA
         businessName={brandName}

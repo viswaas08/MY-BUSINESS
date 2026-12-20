@@ -16,12 +16,16 @@ import { DemoFloatingCTA } from '../../components/DemoFloatingCTA';
 import { getWhatsAppUrl } from '../../config/siteConfig';
 import { BrandCustomizerBar } from '../../components/BrandCustomizerBar';
 import { useBrandCustomizer } from '../../context/BrandCustomizerContext';
+import { useReveal } from '../../utils/useReveal';
+import { DemoPageSwitch } from '../../components/DemoPageSwitch';
 
 export const ShopDemo: React.FC = () => {
   const { getBrandName } = useBrandCustomizer();
   const brandName = getBrandName('Urban Mart');
+  const [pageView, setPageView] = useState<'landing' | 'order'>('landing');
   const [activeCategory, setActiveCategory] = useState<string>('All');
   const [listText, setListText] = useState('');
+  useReveal([activeCategory, pageView]);
 
   const products = [
     {
@@ -150,9 +154,20 @@ export const ShopDemo: React.FC = () => {
         </div>
       </header>
 
+      <DemoPageSwitch
+        pageView={pageView}
+        onChange={setPageView}
+        orderLabel="Catalog & Grocery List"
+        brandName={brandName}
+        accentClass="bg-emerald-600 text-white"
+        dark={false}
+      />
+
+      {pageView === 'landing' && (
+      <>
       {/* Hero Banner */}
       <section className="bg-gradient-to-r from-emerald-800 to-teal-900 text-white py-14 sm:py-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" data-reveal>
           <div className="max-w-2xl space-y-4">
             <span className="px-3 py-1 rounded-full bg-emerald-700/60 border border-emerald-500/40 text-xs font-bold uppercase tracking-wider text-emerald-200 inline-block">
               Your Local Supermarket
@@ -164,25 +179,31 @@ export const ShopDemo: React.FC = () => {
               Skip supermarket queues. Send your grocery list via WhatsApp or browse our daily discounts. Fast local delivery in under 45 minutes.
             </p>
             <div className="pt-2 flex flex-wrap gap-3">
-              <a
-                href="#products"
-                className="px-5 py-3 rounded-xl bg-white text-emerald-900 font-bold text-xs uppercase tracking-wider hover:bg-emerald-50 transition shadow"
+              <button
+                type="button"
+                onClick={() => { setPageView('order'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                className="demo-pill-fluid px-5 py-3 rounded-xl bg-white text-emerald-900 font-bold text-xs uppercase tracking-wider hover:bg-emerald-50 shadow cursor-pointer"
               >
-                Browse Today’s Deals
-              </a>
-              <a
-                href="#whatsapp-list"
-                className="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs uppercase tracking-wider transition shadow flex items-center gap-1.5"
+                Browse Today’s Deals →
+              </button>
+              <button
+                type="button"
+                onClick={() => { setPageView('order'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                className="demo-pill-fluid px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-white font-bold text-xs uppercase tracking-wider shadow flex items-center gap-1.5 cursor-pointer"
               >
                 <MessageSquare className="w-4 h-4" /> Quick WhatsApp Order
-              </a>
+              </button>
             </div>
           </div>
         </div>
       </section>
+      </>
+      )}
 
       {/* Featured Products */}
-      <section id="products" className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {pageView === 'order' && (
+      <>
+      <section id="products" className="scroll-mt-24 py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
           <div>
             <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
@@ -196,9 +217,9 @@ export const ShopDemo: React.FC = () => {
               <button
                 key={c}
                 onClick={() => setActiveCategory(c)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 transition cursor-pointer ${
+                className={`demo-pill-fluid px-3.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
                   activeCategory === c
-                    ? 'bg-emerald-600 text-white'
+                    ? 'bg-emerald-600 text-white shadow-sm'
                     : 'bg-white border border-slate-200 text-slate-600 hover:bg-slate-100'
                 }`}
               >
@@ -209,11 +230,11 @@ export const ShopDemo: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {filtered.map((item) => (
-            <div key={item.id} className="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between">
+          {filtered.map((item, idx) => (
+            <div key={item.id} data-reveal style={{ '--reveal-i': idx % 4 } as React.CSSProperties} className="group demo-card-fluid rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm hover:shadow-xl flex flex-col justify-between">
               <div>
                 <div className="h-44 overflow-hidden relative bg-slate-100">
-                  <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                  <img src={item.image} alt={item.name} className="w-full h-full object-cover demo-img-zoom" />
                   <span className="absolute top-2.5 left-2.5 px-2 py-0.5 rounded bg-emerald-600 text-white font-bold text-[10px]">
                     {item.discount}
                   </span>
@@ -230,10 +251,10 @@ export const ShopDemo: React.FC = () => {
 
               <div className="p-4 pt-0">
                 <a
-                  href={getWhatsAppUrl(`Hi Urban Mart, please deliver: *${item.name}* (₹${item.price}) to my address.`)}
+                  href={getWhatsAppUrl(`Hi ${brandName}, please deliver: *${item.name}* (₹${item.price}) to my address.`)}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-2 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-xs font-bold transition flex items-center justify-center gap-1.5"
+                  className="demo-pill-fluid w-full py-2.5 rounded-xl bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-700 text-xs font-bold flex items-center justify-center gap-1.5"
                 >
                   <MessageSquare className="w-3.5 h-3.5" /> Order on WhatsApp
                 </a>
@@ -244,7 +265,7 @@ export const ShopDemo: React.FC = () => {
       </section>
 
       {/* WhatsApp Quick Grocery List Order Builder */}
-      <section id="whatsapp-list" className="py-14 bg-white border-t border-slate-200">
+      <section id="whatsapp-list" className="scroll-mt-24 py-14 bg-white border-t border-slate-200">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="rounded-3xl bg-emerald-50 border border-emerald-200 p-6 sm:p-8 space-y-4">
             <div className="flex items-center gap-2 text-emerald-800">
@@ -273,6 +294,8 @@ export const ShopDemo: React.FC = () => {
           </div>
         </div>
       </section>
+      </>
+      )}
 
       <DemoFloatingCTA
         businessName={brandName}

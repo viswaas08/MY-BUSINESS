@@ -1,5 +1,6 @@
 import React from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { getWhatsAppUrl } from '../config/siteConfig';
 
 export const FAQSection: React.FC = () => {
   const { lang } = useLanguage();
@@ -60,11 +61,33 @@ export const FAQSection: React.FC = () => {
           </h2>
           <p className="m-text-8">
             {lang === 'ta' ? 'மேலும் சந்தேகங்கள் உள்ளதா? ' : 'Still wondering about something? '}
-            <a className="m-link" href="#contact">
+            <a
+              className="m-link"
+              href={getWhatsAppUrl('Hi Viswaas, I have a question about building a website for my business.')}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               {lang === 'ta' ? 'நேரடியாக WhatsApp செய்யுங்கள்' : 'Send a WhatsApp note'}
             </a>
             {lang === 'ta' ? ' — உடனே பதிலளிப்போம்.' : ' — we reply within minutes.'}
           </p>
+          <div className="pt-2">
+            <a
+              className="m-btn"
+              href={getWhatsAppUrl('Hi Viswaas, I need help choosing the right website plan for my business.')}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <span className="m-btn__label">
+                {lang === 'ta' ? 'WhatsApp-ல் உதவி பெறுக' : 'Ask on WhatsApp'}
+              </span>
+              <span className="m-btn__wave" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            </a>
+          </div>
         </div>
 
         <div className="faq__list">

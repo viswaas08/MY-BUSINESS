@@ -33,9 +33,13 @@ export const Footer: React.FC = () => {
               {siteSettings.brand.tagline ||
                 'Helping restaurants, cafes, clinics, and local shops turn visitors into WhatsApp customers.'}
             </p>
-            <a className="m-link m-text-6" href="#hero">
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              className="m-link m-text-6 bg-transparent border-0 p-0 cursor-pointer"
+            >
               {lang === 'ta' ? 'மேலே செல்ல' : 'Back to the top'}
-            </a>
+            </button>
           </div>
 
           <div className="footer__cols m-text-6">
@@ -43,13 +47,13 @@ export const Footer: React.FC = () => {
               <h2 className="m-text-6">Explore</h2>
               <ul>
                 <li>
-                  <a className="m-link-2" href="#listen">How it works</a>
+                  <Link className="m-link-2" to="/#listen">How it works</Link>
                 </li>
                 <li>
-                  <a className="m-link-2" href="#pricing">Pricing Plans</a>
+                  <Link className="m-link-2" to="/#pricing">Pricing Plans</Link>
                 </li>
                 <li>
-                  <a className="m-link-2" href="#setup">3-Step Process</a>
+                  <Link className="m-link-2" to="/#setup">3-Step Process</Link>
                 </li>
                 <li>
                   <Link className="m-link-2" to="/demos">Live Demos</Link>
@@ -76,7 +80,7 @@ export const Footer: React.FC = () => {
                   </a>
                 </li>
                 <li>
-                  <a className="m-link-2" href="#contact">Get Quotation</a>
+                  <Link className="m-link-2" to="/#contact">Get Quotation</Link>
                 </li>
                 <li>
                   <a className="m-link-2" href="#faq">Questions</a>

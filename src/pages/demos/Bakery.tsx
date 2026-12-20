@@ -15,10 +15,14 @@ import { DemoFloatingCTA } from '../../components/DemoFloatingCTA';
 import { getWhatsAppUrl } from '../../config/siteConfig';
 import { BrandCustomizerBar } from '../../components/BrandCustomizerBar';
 import { useBrandCustomizer } from '../../context/BrandCustomizerContext';
+import { useReveal } from '../../utils/useReveal';
+import { DemoPageSwitch } from '../../components/DemoPageSwitch';
 
 export const BakeryDemo: React.FC = () => {
   const { getBrandName } = useBrandCustomizer();
   const brandName = getBrandName('Sweet Crumbs Bakery');
+  const [pageView, setPageView] = useState<'landing' | 'order'>('landing');
+  useReveal([pageView]);
 
   const [cakeForm, setCakeForm] = useState({
     flavor: 'Belgian Truffle Chocolate',
@@ -128,11 +132,22 @@ export const BakeryDemo: React.FC = () => {
         </div>
       </header>
 
+      <DemoPageSwitch
+        pageView={pageView}
+        onChange={setPageView}
+        orderLabel="Custom Cake & Menu"
+        brandName={brandName}
+        accentClass="bg-[#e17b88] text-white"
+        dark={false}
+      />
+
+      {pageView === 'landing' && (
+      <>
       {/* Hero */}
       <section className="relative py-16 sm:py-24 overflow-hidden bg-gradient-to-b from-[#f5ede8] to-[#faf7f5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-7 space-y-5 text-center lg:text-left">
+            <div className="lg:col-span-7 space-y-5 text-center lg:text-left" data-reveal>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#e17b88]/15 text-[#e17b88] text-xs font-bold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
                 Pure Butter • No Artificial Preservatives
@@ -148,22 +163,24 @@ export const BakeryDemo: React.FC = () => {
               </p>
 
               <div className="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
-                <a
-                  href="#custom-cake"
-                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#e17b88] hover:bg-[#cf6875] text-white font-bold text-sm transition shadow-md text-center"
+                <button
+                  type="button"
+                  onClick={() => { setPageView('order'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                  className="demo-pill-fluid w-full sm:w-auto px-6 py-3.5 rounded-xl bg-[#e17b88] hover:bg-[#cf6875] text-white font-bold text-sm shadow-md text-center cursor-pointer"
                 >
-                  Order Custom Birthday Cake
-                </a>
-                <a
-                  href="#menu"
-                  className="w-full sm:w-auto px-6 py-3.5 rounded-xl border border-[#ebdcd5] bg-white hover:bg-[#f7ece7] text-[#2c2420] font-bold text-sm transition text-center"
+                  Order Custom Birthday Cake →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setPageView('order'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                  className="demo-pill-fluid w-full sm:w-auto px-6 py-3.5 rounded-xl border border-[#ebdcd5] bg-white hover:bg-[#f7ece7] text-[#2c2420] font-bold text-sm text-center cursor-pointer"
                 >
                   Browse Today’s Bakes
-                </a>
+                </button>
               </div>
             </div>
 
-            <div className="lg:col-span-5">
+            <div className="lg:col-span-5" data-reveal style={{ '--reveal-i': 1 } as React.CSSProperties}>
               <div className="rounded-3xl overflow-hidden shadow-2xl border-4 border-white relative group">
                 <img
                   src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80"
@@ -183,9 +200,13 @@ export const BakeryDemo: React.FC = () => {
           </div>
         </div>
       </section>
+      </>
+      )}
 
       {/* Custom Cake Order Builder */}
-      <section id="custom-cake" className="py-16 bg-white border-y border-[#ebdcd5]">
+      {pageView === 'order' && (
+      <>
+      <section id="custom-cake" className="scroll-mt-24 py-16 bg-white border-y border-[#ebdcd5]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center space-y-2 mb-10">
             <span className="text-xs uppercase font-bold text-[#e17b88] tracking-widest">
@@ -276,8 +297,8 @@ export const BakeryDemo: React.FC = () => {
       </section>
 
       {/* Fresh Bakes Menu */}
-      <section id="menu" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center space-y-2 mb-10">
+      <section id="menu" className="scroll-mt-24 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="text-center space-y-2 mb-10" data-reveal>
           <h2 className="text-3xl font-extrabold font-serif text-[#2c2420]">
             Fresh Daily Bakery Menu
           </h2>
@@ -285,10 +306,10 @@ export const BakeryDemo: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {bakeryItems.map((item) => (
-            <div key={item.id} className="rounded-2xl bg-white border border-[#ebdcd5] overflow-hidden shadow-sm hover:shadow-md transition">
+          {bakeryItems.map((item, idx) => (
+            <div key={item.id} data-reveal style={{ '--reveal-i': idx % 3 } as React.CSSProperties} className="group demo-card-fluid rounded-2xl bg-white border border-[#ebdcd5] overflow-hidden shadow-sm hover:shadow-xl">
               <div className="h-44 overflow-hidden relative">
-                <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                <img src={item.image} alt={item.name} className="w-full h-full object-cover demo-img-zoom" />
                 <span className="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-white/90 text-[#e17b88] font-black text-xs">
                   ₹{item.price}
                 </span>
@@ -312,6 +333,8 @@ export const BakeryDemo: React.FC = () => {
           ))}
         </div>
       </section>
+      </>
+      )}
 
       <DemoFloatingCTA
         businessName={brandName}

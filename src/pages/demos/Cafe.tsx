@@ -17,6 +17,8 @@ import { DemoFloatingCTA } from '../../components/DemoFloatingCTA';
 import { getWhatsAppUrl } from '../../config/siteConfig';
 import { BrandCustomizerBar } from '../../components/BrandCustomizerBar';
 import { useBrandCustomizer } from '../../context/BrandCustomizerContext';
+import { useReveal } from '../../utils/useReveal';
+import { DemoPageSwitch } from '../../components/DemoPageSwitch';
 
 interface CafeItem {
   id: string;
@@ -119,7 +121,9 @@ const cafeMenu: CafeItem[] = [
 export const CafeDemo: React.FC = () => {
   const { getBrandName } = useBrandCustomizer();
   const brandName = getBrandName('Brew & Bean');
+  const [pageView, setPageView] = useState<'landing' | 'order'>('landing');
   const [activeTab, setActiveTab] = useState<string>('All');
+  useReveal([activeTab, pageView]);
 
   const categories = ['All', 'Coffee', 'Tea', 'Cold Drinks', 'Desserts', 'Snacks'];
 
@@ -171,6 +175,17 @@ export const CafeDemo: React.FC = () => {
         </div>
       </header>
 
+      <DemoPageSwitch
+        pageView={pageView}
+        onChange={setPageView}
+        orderLabel="Full Menu & Order"
+        brandName={brandName}
+        accentClass="bg-[#c58f5e] text-[#14100c]"
+        dark
+      />
+
+      {pageView === 'landing' && (
+      <>
       {/* Hero */}
       <section className="relative py-20 lg:py-28 overflow-hidden bg-gradient-to-b from-[#1f1913] to-[#14100c]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
@@ -246,9 +261,9 @@ export const CafeDemo: React.FC = () => {
       </section>
 
       {/* Specialty Coffee Section */}
-      <section id="specialty" className="py-14 bg-[#1a1410] border-y border-[#3d2f23]">
+      <section id="specialty" className="scroll-mt-24 py-14 bg-[#1a1410] border-y border-[#3d2f23]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2 mb-10">
+          <div className="text-center max-w-2xl mx-auto space-y-2 mb-10" data-reveal>
             <span className="text-xs uppercase font-bold tracking-widest text-[#c58f5e]">
               Bean To Cup Passion
             </span>
@@ -261,14 +276,16 @@ export const CafeDemo: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {cafeMenu.filter(i => i.popular).slice(0, 3).map((item) => (
+            {cafeMenu.filter(i => i.popular).slice(0, 3).map((item, idx) => (
               <div
                 key={item.id}
-                className="p-5 rounded-2xl bg-[#241c15] border border-[#3d2f23] flex flex-col justify-between hover:border-[#c58f5e]/50 transition group"
+                data-reveal
+                style={{ '--reveal-i': idx } as React.CSSProperties}
+                className="demo-card-fluid p-5 rounded-2xl bg-[#241c15] border border-[#3d2f23] flex flex-col justify-between hover:border-[#c58f5e]/50 group"
               >
                 <div className="space-y-3">
                   <div className="h-44 rounded-xl overflow-hidden relative">
-                    <img src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition" />
+                    <img src={item.image} alt={item.name} className="w-full h-full object-cover demo-img-zoom" />
                     <span className="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-black/70 text-[#c58f5e] font-black text-xs">
                       ₹{item.price}
                     </span>
@@ -292,22 +309,26 @@ export const CafeDemo: React.FC = () => {
           </div>
         </div>
       </section>
+      </>
+      )}
 
       {/* Full Cafe Menu */}
-      <section id="menu" className="py-16 sm:py-20">
+      {pageView === 'order' && (
+      <>
+      <section id="menu" className="scroll-mt-24 py-16 sm:py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto space-y-3 mb-10">
+          <div className="text-center max-w-2xl mx-auto space-y-3 mb-10" data-reveal>
             <h2 className="text-3xl sm:text-4xl font-black text-[#f7f2ea]">
-              The Brew & Bean Menu
+              The {brandName} Menu
             </h2>
             <div className="flex items-center sm:justify-center gap-2 pt-2 overflow-x-auto no-scrollbar pb-2 px-1 sm:flex-wrap">
               {categories.map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setActiveTab(cat)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition cursor-pointer ${
+                  className={`demo-pill-fluid px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 cursor-pointer ${
                     activeTab === cat
-                      ? 'bg-[#c58f5e] text-[#14100c]'
+                      ? 'bg-[#c58f5e] text-[#14100c] shadow-sm'
                       : 'bg-[#241c15] text-[#cfbeae] hover:bg-[#2e231b]'
                   }`}
                 >
@@ -318,13 +339,15 @@ export const CafeDemo: React.FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {filteredItems.map((item) => (
+            {filteredItems.map((item, idx) => (
               <div
                 key={item.id}
-                className="p-4 rounded-2xl bg-[#1c1611] border border-[#30251c] flex items-center justify-between gap-4 hover:border-[#c58f5e]/40 transition"
+                data-reveal
+                style={{ '--reveal-i': idx % 4 } as React.CSSProperties}
+                className="group demo-card-fluid p-4 rounded-2xl bg-[#1c1611] border border-[#30251c] flex items-center justify-between gap-4 hover:border-[#c58f5e]/40"
               >
                 <div className="w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-[#241c15]">
-                  <img src={item.image} alt={item.name} className="w-full h-full object-cover" />
+                  <img src={item.image} alt={item.name} className="w-full h-full object-cover demo-img-zoom" />
                 </div>
                 <div className="flex-1">
                   <div className="flex items-start justify-between gap-2">
@@ -393,6 +416,8 @@ export const CafeDemo: React.FC = () => {
           </div>
         </div>
       </section>
+      </>
+      )}
 
       <DemoFloatingCTA
         businessName={brandName}

@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
+import { initLineaMotion } from './lib/lineaMotion';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { BrandCustomizerProvider } from './context/BrandCustomizerContext';
@@ -57,6 +58,11 @@ function AppContent() {
   const location = useLocation();
   const isDemoPage = location.pathname.startsWith('/demos/');
   const isAdminPage = location.pathname.startsWith('/admin') || location.pathname.startsWith('/agency') || location.pathname.startsWith('/demo-admin');
+
+  useEffect(() => {
+    if (isAdminPage) return;
+    return initLineaMotion();
+  }, [location.pathname, isAdminPage]);
 
   return (
     <div
