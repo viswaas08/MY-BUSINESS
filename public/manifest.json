@@ -1,0 +1,16 @@
+{
+  "name": "Wobbles WebStudio",
+  "short_name": "Wobbles",
+  "description": "Mobile-first websites for restaurants, cafes, shops, and local businesses.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf5f0",
+  "theme_color": "#1b1411",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
