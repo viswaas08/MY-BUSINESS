@@ -243,6 +243,7 @@ export const ShopDemo: React.FC = () => {
                 {c}
               </button>
             ))}
+            </div>
           </div>
         </div>
 
