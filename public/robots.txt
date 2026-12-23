@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://viswaas-portfolio.netlify.app/sitemap.xml
+Sitemap: https://wobbled-webstudio.netlify.app/sitemap.xml
