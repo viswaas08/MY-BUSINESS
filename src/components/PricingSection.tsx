@@ -19,6 +19,7 @@ export const PricingSection: React.FC = () => {
       setMonthlyPlans(PricingService.getMaintenancePlans());
     };
     window.addEventListener('pricing_updated', handleUpdate);
+    PricingService.fetchGlobalPricing();
     return () => window.removeEventListener('pricing_updated', handleUpdate);
   }, []);
 

@@ -15,6 +15,7 @@ export const ContactSection: React.FC = () => {
     const handlePricing = () => setTiers(PricingService.getPricingTiers());
     window.addEventListener('site_settings_updated', handleSettings);
     window.addEventListener('pricing_updated', handlePricing);
+    PricingService.fetchGlobalPricing();
     return () => {
       window.removeEventListener('site_settings_updated', handleSettings);
       window.removeEventListener('pricing_updated', handlePricing);

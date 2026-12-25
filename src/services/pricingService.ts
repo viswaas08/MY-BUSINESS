@@ -127,4 +127,76 @@ export class PricingService {
     const tier = this.getPricingTiers().find(t => t.id === id);
     return tier ? tier.price : fallback;
   }
+
+  /**
+   * Fetch global pricing from Netlify Function (live GitHub config) or static /pricing-config.json.
+   * Updates localStorage and dispatches pricing_updated so all devices stay in sync.
+   */
+  static async fetchGlobalPricing(): Promise<{ tiers: PricingTier[]; maintenancePlans: MaintenancePlan[] } | null> {
+    const endpoints = [
+      '/.netlify/functions/pricing',
+      `/pricing-config.json?t=${Date.now()}`,
+    ];
+
+    for (const url of endpoints) {
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) continue;
+        const data = await res.json();
+        if (Array.isArray(data.tiers) && data.tiers.length > 0) {
+          this.savePricingTiers(data.tiers);
+          if (Array.isArray(data.maintenancePlans) && data.maintenancePlans.length > 0) {
+            this.saveMaintenancePlans(data.maintenancePlans);
+          }
+          return {
+            tiers: data.tiers,
+            maintenancePlans: Array.isArray(data.maintenancePlans) ? data.maintenancePlans : this.getMaintenancePlans(),
+          };
+        }
+      } catch {
+        // try next endpoint
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Save locally AND publish globally via Netlify Function so all devices see the new prices.
+   */
+  static async publishGlobalPricing(
+    tiers: PricingTier[],
+    maintenancePlans: MaintenancePlan[]
+  ): Promise<{ ok: boolean; global: boolean; message: string }> {
+    this.savePricingTiers(tiers);
+    this.saveMaintenancePlans(maintenancePlans);
+
+    try {
+      const res = await fetch('/.netlify/functions/pricing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ tiers, maintenancePlans }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.published) {
+        return {
+          ok: true,
+          global: true,
+          message: 'Published globally! All devices now receive the updated prices.',
+        };
+      }
+      return {
+        ok: true,
+        global: false,
+        message:
+          data.error ||
+          'Saved in this browser. To sync across all devices automatically, add GITHUB_TOKEN in Netlify Environment Variables.',
+      };
+    } catch {
+      return {
+        ok: true,
+        global: false,
+        message: 'Saved in this browser. Global sync endpoint unavailable locally.',
+      };
+    }
+  }
 }

@@ -26,6 +26,8 @@ export const AdminPricing: React.FC = () => {
   const [maintenancePlans, setMaintenancePlans] = useState<MaintenancePlan[]>([]);
   const [activeTierId, setActiveTierId] = useState<string>('static-landing');
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveNotice, setSaveNotice] = useState<{ global: boolean; message: string } | null>(null);
   const [newFeatureText, setNewFeatureText] = useState('');
   const [newMaintFeature, setNewMaintFeature] = useState<{ [planId: string]: string }>({});
 
@@ -37,6 +39,13 @@ export const AdminPricing: React.FC = () => {
     if (loadedTiers.length > 0) {
       setActiveTierId(loadedTiers[0].id);
     }
+
+    PricingService.fetchGlobalPricing().then((globalData) => {
+      if (globalData) {
+        setTiers(globalData.tiers);
+        setMaintenancePlans(globalData.maintenancePlans);
+      }
+    });
   }, []);
 
   const activeTier = tiers.find(t => t.id === activeTierId) || tiers[0];
@@ -67,11 +76,13 @@ export const AdminPricing: React.FC = () => {
     handleUpdateActiveTier({ features: updatedFeatures });
   };
 
-  const handleSaveAll = () => {
-    PricingService.savePricingTiers(tiers);
-    PricingService.saveMaintenancePlans(maintenancePlans);
+  const handleSaveAll = async () => {
+    setSaving(true);
+    const result = await PricingService.publishGlobalPricing(tiers, maintenancePlans);
+    setSaving(false);
+    setSaveNotice({ global: result.global, message: result.message });
     setSavedSuccess(true);
-    setTimeout(() => setSavedSuccess(false), 3500);
+    setTimeout(() => setSavedSuccess(false), 6000);
   };
 
   const handleResetDefaults = () => {
@@ -126,7 +137,7 @@ export const AdminPricing: React.FC = () => {
             <span className="text-[11px] font-bold uppercase tracking-wider text-sky-400 bg-sky-500/10 px-2.5 py-0.5 rounded-md border border-sky-500/20">
               Commercial Engine
             </span>
-            <span className="text-xs text-slate-400">Viswaas Web</span>
+            <span className="text-xs text-slate-400">Wobbles WebStudio</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight mt-1 flex items-center gap-2.5">
             <IndianRupee className="w-7 h-7 text-emerald-400" />
@@ -150,21 +161,30 @@ export const AdminPricing: React.FC = () => {
 
           <button
             onClick={handleSaveAll}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/25 transition flex items-center gap-2 cursor-pointer active:scale-95"
+            disabled={saving}
+            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 disabled:opacity-60 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-600/25 transition flex items-center gap-2 cursor-pointer active:scale-95"
           >
             <Save className="w-4 h-4" />
-            <span>Save All Prices</span>
+            <span>{saving ? 'Publishing...' : 'Save & Publish Globally'}</span>
           </button>
         </div>
       </div>
 
-      {/* Success Notification Banner */}
-      {savedSuccess && (
-        <div className="p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center gap-3 text-emerald-300 text-sm animate-fadeIn shadow-lg">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <div className="font-semibold">
-            Plan prices and features successfully updated! The public website and client onboarding forms are now using your latest rates.
-          </div>
+      {/* Success / Global Sync Notification Banner */}
+      {savedSuccess && saveNotice && (
+        <div
+          className={`p-4 rounded-2xl flex items-center gap-3 text-sm animate-fadeIn shadow-lg border ${
+            saveNotice.global
+              ? 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300'
+              : 'bg-amber-500/15 border-amber-500/30 text-amber-200'
+          }`}
+        >
+          {saveNotice.global ? (
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
+          ) : (
+            <AlertCircle className="w-5 h-5 text-amber-400 shrink-0" />
+          )}
+          <div className="font-semibold">{saveNotice.message}</div>
         </div>
       )}
 
