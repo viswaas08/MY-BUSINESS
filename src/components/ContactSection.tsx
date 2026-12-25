@@ -24,7 +24,7 @@ export const ContactSection: React.FC = () => {
 
   const [name, setName] = useState('');
   const [businessName, setBusinessName] = useState('');
-  const [selectedPlan, setSelectedPlan] = useState('Business Plan (All Features) (₹14,999)');
+  const [selectedPlan, setSelectedPlan] = useState('Business Plan (All Features) (₹13,999)');
   const [requirements, setRequirements] = useState('');
   const [status, setStatus] = useState('');
 
